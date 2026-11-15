@@ -24,7 +24,7 @@ const ProjectCards = ({ cardDetail }) => {
 
   return (
     <div
-      className="card-cnt"
+      className={`card-cnt ${!cardDetail.isLive ? "card-nolive" : ""}`}
       key={cardDetail.id}
       onClick={(e) => handleProjectCard(e, cardDetail.urlpath)}
     >

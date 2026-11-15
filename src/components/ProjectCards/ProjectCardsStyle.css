@@ -201,6 +201,10 @@
   border: 1px solid var(--bag-color-gray-100);
 }
 
+.card-nolive {
+  pointer-events: none;
+}
+
 @media (max-width: 1600px) {
 }
 

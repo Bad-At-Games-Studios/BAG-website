@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState } from "react";
 
-import { count } from "../../../../data/counts";
-
 import "./style/CountSectionResStyle.css";
 
 const CountSection = () => {
-  const data = count;
+  const count = [
+    {
+      id: 1,
+      countname: "years making games",
+      countnumbers: Math.max(0, new Date().getFullYear() - 2025),
+    },
+
+    {
+      id: 2,
+      countname: "projects published",
+      countnumbers: 3,
+    },
+
+    {
+      id: 3,
+      countname: "projects in the works",
+      countnumbers: 2,
+    },
+  ];
 
   const sectionRef = useRef(null);
   const [hasStarted, setHasStarted] = useState(false);
@@ -34,7 +50,7 @@ const CountSection = () => {
   }, [hasStarted]);
 
   useEffect(() => {
-    if (!hasStarted || !data?.length) return;
+    if (!hasStarted || !count?.length) return;
 
     const duration = 2000;
     const startTime = performance.now();
@@ -58,11 +74,11 @@ const CountSection = () => {
     animationFrame = requestAnimationFrame(animate);
 
     return () => cancelAnimationFrame(animationFrame);
-  }, [hasStarted, data]);
+  }, [hasStarted]);
 
   return (
     <section className="count-section" ref={sectionRef}>
-      {data?.map((each) => {
+      {count?.map((each) => {
         const target = Number(each.countnumbers);
 
         const currentNumber = Math.floor(target * progress);

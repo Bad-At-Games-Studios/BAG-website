@@ -4,12 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import logo from "../../assets/images/logo-head.png";
 import "./style/Header.css";
 
+// const navOptions = [
+//   { name: "About", link: "#aboutId" },
+//   { name: "Services", link: "#servicesId" },
+//   { name: "Games", link: "#gamesId" },
+//   { name: "Team", link: "#teamId" },
+//   { name: "News", link: "#newsId" },
+// ];
+
 const navOptions = [
   { name: "About", link: "#aboutId" },
   { name: "Services", link: "#servicesId" },
   { name: "Games", link: "#gamesId" },
-  { name: "Team", link: "#teamId" },
   { name: "News", link: "#newsId" },
+  { name: "Shop", link: "/shop" },
 ];
 
 const Header = () => {

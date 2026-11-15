@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 2rem;
+  background-color: var(--bag-color-gray-20);
 }
 
 .ui-screenshots-section .eyebro {

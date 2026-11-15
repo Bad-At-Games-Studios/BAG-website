@@ -67,6 +67,10 @@ const Footer = () => {
           <Link to={"/pp"} className="footer-bottom-text">
             Privacy policy
           </Link>
+          <p className="footer-bottom-text">|</p>
+          <Link to={"/sitemap"} className="footer-bottom-text">
+            Site map
+          </Link>
         </div>
       </div>
     </footer>

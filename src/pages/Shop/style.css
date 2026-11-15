@@ -1,0 +1,14 @@
+.shop-page {
+  width: 100%;
+  height: 100svh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: var(--bag-color-gray-20);
+}
+
+.shop-page h1 {
+  font-size: var(--fs80);
+  font-weight: 600;
+  color: var(--bag-color-red-100);
+}

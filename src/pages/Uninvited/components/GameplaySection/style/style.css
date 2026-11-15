@@ -3,6 +3,7 @@
   display: flex;
   flex-direction: column;
   gap: 4rem;
+  background-color: var(--bag-color-gray-20);
 }
 
 .ui-ganeplay-section .header-wrapper {
@@ -58,7 +59,7 @@
 }
 
 .ui-ganeplay-section .content .right .dec {
-  color: var(--bag-color-gray-100);
+  color: var(--bag-color-white-100);
   font-size: var(--fs20);
   line-height: 1;
 }
