@@ -25,41 +25,46 @@ export const websiteApiSlice = createApi({
       },
     }),
     getBagNews: builder.query({
-      async queryFn() {
-        const { data, error } = await supabase.from("bagNews").select("*");
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .from("bagNews")
+          .select("*")
+          .order("created_at", { ascending: false });
 
-        if (error) {
-          return {
-            error: {
-              status: error.code,
-              error: error.message,
-            },
-          };
-        }
-
-        return {
-          data,
-        };
+        return error ? { error } : { data };
       },
     }),
     getBagNewsById: builder.query({
-      async queryFn(id) {
+      queryFn: async (id) => {
         const { data, error } = await supabase
           .from("bagNews")
           .select("*")
           .eq("id", id)
-          .single();
+          .maybeSingle();
 
-        if (error) {
-          return {
-            error: {
-              status: error.code,
-              error: error.message,
-            },
-          };
-        }
+        return error ? { error } : { data };
+      },
+    }),
+    getBagMerch: builder.query({
+      queryFn: async () => {
+        const { data, error } = await supabase
+          .from("bagMerch")
+          .select("*")
+          .order("merchorder", { ascending: true })
+          .order("created_at", { ascending: false });
 
-        return { data };
+        return error ? { error } : { data };
+      },
+    }),
+    getBagMerchBySlug: builder.query({
+      queryFn: async (slug) => {
+        const { data, error } = await supabase
+          .from("bagMerch")
+          .select("*")
+          .eq("merchslug", slug)
+          .maybeSingle();
+
+        return error ? { error } : { data };
       },
     }),
   }),
@@ -68,5 +73,7 @@ export const websiteApiSlice = createApi({
 export const {
   useGetBagGamesQuery,
   useGetBagNewsQuery,
+  useGetBagMerchQuery,
   useGetBagNewsByIdQuery,
+  useGetBagMerchBySlugQuery,
 } = websiteApiSlice;

@@ -27,6 +27,10 @@ const NotCompatiblePage = lazy(
   () => import("./pages/NotCompatible/NotCompatiblePage"),
 );
 
+const SiteMapPage = lazy(() => import("./pages/SiteMapPage/SiteMapPage"));
+const ShopPage = lazy(() => import("./pages/Shop/ShopPage"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail/ProductDetail"));
+
 import Recaptcha from "./auth/Recaptcha";
 
 import "./App.css";
@@ -79,6 +83,18 @@ const router = createBrowserRouter([
       {
         path: "pp",
         element: <PrivacyPolicy />,
+      },
+      {
+        path: "sitemap",
+        element: <SiteMapPage />,
+      },
+      {
+        path: "merch",
+        element: <ShopPage />,
+      },
+      {
+        path: "merch/:slug",
+        element: <ProductDetail />,
       },
       {
         path: "*",

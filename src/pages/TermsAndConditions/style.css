@@ -1,0 +1,402 @@
+.terms-section {
+  background-color: var(--bag-color-white-100);
+  width: 100%;
+  padding-bottom: 5%;
+}
+
+/* ---------- Hero ---------- */
+.terms-section .terms-hero {
+  background-color: var(--bag-color-black-100);
+  padding: 4.2% 11.1% 3.3%;
+  display: flex;
+  flex-direction: column;
+}
+
+.terms-section .terms-hero .back-cnt {
+  margin-bottom: 3%;
+}
+
+.terms-section .terms-hero .back-cnt button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs17);
+  cursor: pointer;
+}
+
+.terms-section .terms-hero .back-cnt button svg {
+  width: 1em;
+  height: 1em;
+}
+
+.terms-section .terms-hero .back-cnt button:hover {
+  color: var(--bag-color-white-100);
+}
+
+.terms-section .terms-hero .hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.terms-section .terms-hero .eyebrow {
+  color: var(--bag-color-red-100);
+  font-weight: 700;
+  font-size: var(--fs15);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.terms-section .terms-hero .title {
+  color: var(--bag-color-gray-20);
+  font-size: calc(var(--fs80) * 1.4);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.terms-section .terms-hero .subtitle {
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs25);
+  line-height: 1.5;
+}
+
+.terms-section .terms-hero .note {
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs16);
+}
+
+.terms-section .terms-hero .legal-tabs {
+  display: flex;
+  gap: 2rem;
+  margin-top: 3.8%;
+}
+
+.terms-section .terms-hero .legal-tabs a {
+  padding: 0 1% 1.2% 0;
+  border-bottom: 2px solid transparent;
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs17);
+}
+
+.terms-section .terms-hero .legal-tabs a:hover {
+  color: var(--bag-color-white-100);
+}
+
+.terms-section .terms-hero .legal-tabs a.active {
+  border-bottom-color: var(--bag-color-red-100);
+  color: var(--bag-color-red-100);
+  font-weight: 600;
+}
+
+/* ---------- Numbered list ---------- */
+.terms-section .terms-list {
+  padding: 2% 11.1% 0;
+}
+
+.terms-section .terms-list .terms-row {
+  display: grid;
+  grid-template-columns: 5.4% 26.8% 1fr;
+  align-items: start;
+  padding: 3% 0;
+  border-bottom: 1px solid var(--bag-color-gray-70);
+}
+
+.terms-section .terms-list .terms-row .num {
+  color: var(--bag-color-red-100);
+  font-family: "Anton";
+  font-size: var(--fs37);
+  line-height: 1.1;
+}
+
+.terms-section .terms-list .terms-row h2 {
+  padding-right: 18%;
+  color: var(--bag-color-black-100);
+  font-weight: 700;
+  font-size: var(--fs27);
+  line-height: 1.6;
+}
+
+.terms-section .terms-list .terms-row .row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.terms-section .terms-list .terms-row .row-body p {
+  color: var(--bag-color-black-100);
+  font-weight: 400;
+  font-size: var(--fs22);
+  line-height: 1.7;
+}
+
+/* ---------- Contact row ---------- */
+.terms-section .terms-list .terms-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 4.5%;
+}
+
+.terms-section .terms-list .terms-contact h2 {
+  color: var(--bag-color-black-100);
+  font-weight: 700;
+  font-size: var(--fs29);
+}
+
+.terms-section .terms-list .terms-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bag-color-red-100);
+  font-weight: 700;
+  font-size: var(--fs19);
+  white-space: nowrap;
+}
+
+.terms-section .terms-list .terms-contact a svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.terms-section .terms-list .terms-contact a:hover {
+  color: var(--bag-color-black-100);
+}
+
+@media (max-width: 1600px) {
+}
+
+@media (max-width: 1400px) {
+}
+
+@media (max-width: 1200px) {
+  .terms-section .terms-hero,
+  .terms-section .terms-list {
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+
+  .terms-section .terms-hero .eyebrow {
+    font-size: var(--fs18);
+  }
+
+  .terms-section .terms-hero .subtitle {
+    font-size: var(--fs30);
+  }
+
+  .terms-section .terms-hero .note {
+    font-size: var(--fs20);
+  }
+
+  .terms-section .terms-hero .back-cnt button,
+  .terms-section .terms-hero .legal-tabs a {
+    font-size: var(--fs22);
+  }
+
+  .terms-section .terms-list .terms-row .num {
+    font-size: var(--fs44);
+  }
+
+  .terms-section .terms-list .terms-row h2 {
+    font-size: var(--fs32);
+  }
+
+  .terms-section .terms-list .terms-row .row-body p {
+    font-size: var(--fs26);
+  }
+
+  .terms-section .terms-list .terms-contact h2 {
+    font-size: var(--fs34);
+  }
+
+  .terms-section .terms-list .terms-contact a {
+    font-size: var(--fs24);
+  }
+}
+
+@media (max-width: 992px) {
+  .terms-section .terms-hero,
+  .terms-section .terms-list {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .terms-section .terms-hero .eyebrow {
+    font-size: var(--fs24);
+  }
+
+  .terms-section .terms-hero .subtitle {
+    font-size: var(--fs32);
+  }
+
+  .terms-section .terms-hero .note {
+    font-size: var(--fs24);
+  }
+
+  .terms-section .terms-hero .back-cnt button,
+  .terms-section .terms-hero .legal-tabs a {
+    font-size: var(--fs26);
+  }
+
+  .terms-section .terms-list .terms-row .num {
+    font-size: var(--fs50);
+  }
+
+  .terms-section .terms-list .terms-row h2 {
+    font-size: var(--fs36);
+  }
+
+  .terms-section .terms-list .terms-row .row-body p {
+    font-size: var(--fs30);
+  }
+
+  .terms-section .terms-list .terms-contact h2 {
+    font-size: var(--fs40);
+  }
+
+  .terms-section .terms-list .terms-contact a {
+    font-size: var(--fs28);
+  }
+}
+
+@media (max-width: 768px) {
+  .terms-section .terms-hero {
+    padding-top: 9%;
+    padding-bottom: 6%;
+  }
+
+  .terms-section .terms-hero .back-cnt {
+    margin-bottom: 5%;
+  }
+
+  .terms-section .terms-hero .hero-copy {
+    gap: 1rem;
+  }
+
+  .terms-section .terms-hero .title {
+    font-size: calc(var(--fs80) * 1.2);
+  }
+
+  .terms-section .terms-hero .subtitle {
+    font-size: var(--fs34);
+  }
+
+  .terms-section .terms-hero .legal-tabs {
+    margin-top: 6%;
+  }
+
+  .terms-section .terms-list {
+    padding-top: 3%;
+  }
+
+  .terms-section .terms-list .terms-row {
+    grid-template-columns: 9% 1fr;
+    row-gap: 1rem;
+    padding: 5% 0;
+  }
+
+  .terms-section .terms-list .terms-row h2 {
+    padding-right: 0;
+    font-size: var(--fs38);
+  }
+
+  .terms-section .terms-list .terms-row .row-body {
+    grid-column: 1 / -1;
+  }
+
+  .terms-section .terms-list .terms-row .row-body p {
+    font-size: var(--fs32);
+  }
+
+  .terms-section .terms-list .terms-contact {
+    padding-top: 6%;
+  }
+
+  .terms-section .terms-list .terms-contact h2 {
+    font-size: var(--fs42);
+  }
+
+  .terms-section .terms-list .terms-contact a {
+    font-size: var(--fs30);
+  }
+}
+
+@media (max-width: 576px) {
+  .terms-section {
+    padding-bottom: 12%;
+  }
+
+  .terms-section .terms-hero {
+    padding: 12% 6% 8%;
+  }
+
+  .terms-section .terms-list .terms-row {
+    grid-template-columns: 12% 1fr;
+  }
+
+  .terms-section .terms-list .terms-contact {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 400px) {
+  .terms-section .terms-hero {
+    padding: 18% 6% 10%;
+  }
+
+  .terms-section .terms-hero .eyebrow {
+    font-size: var(--fs28);
+  }
+
+  .terms-section .terms-hero .title {
+    font-size: var(--fs80);
+  }
+
+  .terms-section .terms-hero .subtitle {
+    font-size: var(--fs38);
+  }
+
+  .terms-section .terms-hero .note {
+    font-size: var(--fs30);
+  }
+
+  .terms-section .terms-hero .legal-tabs {
+    gap: 1.5rem;
+  }
+
+  .terms-section .terms-hero .back-cnt button,
+  .terms-section .terms-hero .legal-tabs a {
+    font-size: var(--fs32);
+  }
+
+  .terms-section .terms-list .terms-row .num {
+    font-size: var(--fs56);
+  }
+
+  .terms-section .terms-list .terms-row h2 {
+    font-size: var(--fs42);
+  }
+
+  .terms-section .terms-list .terms-row .row-body p {
+    font-size: var(--fs36);
+  }
+
+  .terms-section .terms-list .terms-contact h2 {
+    font-size: var(--fs46);
+  }
+
+  .terms-section .terms-list .terms-contact a {
+    font-size: var(--fs34);
+  }
+}
+
+@media (max-width: 340px) {
+}

@@ -10,6 +10,7 @@ const navOptions = [
   { name: "Games", link: "#gamesId" },
   { name: "Team", link: "#teamId" },
   { name: "News", link: "#newsId" },
+  { name: "Merch", link: "/merch" },
 ];
 
 const Header = () => {

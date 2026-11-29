@@ -1,0 +1,402 @@
+.privacy-section {
+  background-color: var(--bag-color-white-100);
+  width: 100%;
+  padding-bottom: 5%;
+}
+
+/* ---------- Hero ---------- */
+.privacy-section .privacy-hero {
+  background-color: var(--bag-color-black-100);
+  padding: 4.2% 11.1% 3.3%;
+  display: flex;
+  flex-direction: column;
+}
+
+.privacy-section .privacy-hero .back-cnt {
+  margin-bottom: 3%;
+}
+
+.privacy-section .privacy-hero .back-cnt button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: transparent;
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs17);
+  cursor: pointer;
+}
+
+.privacy-section .privacy-hero .back-cnt button svg {
+  width: 1em;
+  height: 1em;
+}
+
+.privacy-section .privacy-hero .back-cnt button:hover {
+  color: var(--bag-color-white-100);
+}
+
+.privacy-section .privacy-hero .hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.privacy-section .privacy-hero .eyebrow {
+  color: var(--bag-color-red-100);
+  font-weight: 700;
+  font-size: var(--fs15);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.privacy-section .privacy-hero .title {
+  color: var(--bag-color-gray-20);
+  font-size: calc(var(--fs80) * 1.4);
+  font-weight: 400;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.privacy-section .privacy-hero .subtitle {
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs25);
+  line-height: 1.5;
+}
+
+.privacy-section .privacy-hero .note {
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs16);
+}
+
+.privacy-section .privacy-hero .legal-tabs {
+  display: flex;
+  gap: 2rem;
+  margin-top: 3.8%;
+}
+
+.privacy-section .privacy-hero .legal-tabs a {
+  padding: 0 1% 1.2% 0;
+  border-bottom: 2px solid transparent;
+  color: var(--bag-color-gray-40);
+  font-weight: 400;
+  font-size: var(--fs17);
+}
+
+.privacy-section .privacy-hero .legal-tabs a:hover {
+  color: var(--bag-color-white-100);
+}
+
+.privacy-section .privacy-hero .legal-tabs a.active {
+  border-bottom-color: var(--bag-color-red-100);
+  color: var(--bag-color-red-100);
+  font-weight: 600;
+}
+
+/* ---------- Numbered list ---------- */
+.privacy-section .privacy-list {
+  padding: 2% 11.1% 0;
+}
+
+.privacy-section .privacy-list .privacy-row {
+  display: grid;
+  grid-template-columns: 5.4% 26.8% 1fr;
+  align-items: start;
+  padding: 3% 0;
+  border-bottom: 1px solid var(--bag-color-gray-70);
+}
+
+.privacy-section .privacy-list .privacy-row .num {
+  color: var(--bag-color-red-100);
+  font-family: "Anton";
+  font-size: var(--fs37);
+  line-height: 1.1;
+}
+
+.privacy-section .privacy-list .privacy-row h2 {
+  padding-right: 18%;
+  color: var(--bag-color-black-100);
+  font-weight: 700;
+  font-size: var(--fs27);
+  line-height: 1.6;
+}
+
+.privacy-section .privacy-list .privacy-row .row-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.privacy-section .privacy-list .privacy-row .row-body p {
+  color: var(--bag-color-black-100);
+  font-weight: 400;
+  font-size: var(--fs22);
+  line-height: 1.7;
+}
+
+/* ---------- Contact row ---------- */
+.privacy-section .privacy-list .privacy-contact {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  padding-top: 4.5%;
+}
+
+.privacy-section .privacy-list .privacy-contact h2 {
+  color: var(--bag-color-black-100);
+  font-weight: 700;
+  font-size: var(--fs29);
+}
+
+.privacy-section .privacy-list .privacy-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--bag-color-red-100);
+  font-weight: 700;
+  font-size: var(--fs19);
+  white-space: nowrap;
+}
+
+.privacy-section .privacy-list .privacy-contact a svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+.privacy-section .privacy-list .privacy-contact a:hover {
+  color: var(--bag-color-black-100);
+}
+
+@media (max-width: 1600px) {
+}
+
+@media (max-width: 1400px) {
+}
+
+@media (max-width: 1200px) {
+  .privacy-section .privacy-hero,
+  .privacy-section .privacy-list {
+    padding-left: 8%;
+    padding-right: 8%;
+  }
+
+  .privacy-section .privacy-hero .eyebrow {
+    font-size: var(--fs18);
+  }
+
+  .privacy-section .privacy-hero .subtitle {
+    font-size: var(--fs30);
+  }
+
+  .privacy-section .privacy-hero .note {
+    font-size: var(--fs20);
+  }
+
+  .privacy-section .privacy-hero .back-cnt button,
+  .privacy-section .privacy-hero .legal-tabs a {
+    font-size: var(--fs22);
+  }
+
+  .privacy-section .privacy-list .privacy-row .num {
+    font-size: var(--fs44);
+  }
+
+  .privacy-section .privacy-list .privacy-row h2 {
+    font-size: var(--fs32);
+  }
+
+  .privacy-section .privacy-list .privacy-row .row-body p {
+    font-size: var(--fs26);
+  }
+
+  .privacy-section .privacy-list .privacy-contact h2 {
+    font-size: var(--fs34);
+  }
+
+  .privacy-section .privacy-list .privacy-contact a {
+    font-size: var(--fs24);
+  }
+}
+
+@media (max-width: 992px) {
+  .privacy-section .privacy-hero,
+  .privacy-section .privacy-list {
+    padding-left: 6%;
+    padding-right: 6%;
+  }
+
+  .privacy-section .privacy-hero .eyebrow {
+    font-size: var(--fs24);
+  }
+
+  .privacy-section .privacy-hero .subtitle {
+    font-size: var(--fs32);
+  }
+
+  .privacy-section .privacy-hero .note {
+    font-size: var(--fs24);
+  }
+
+  .privacy-section .privacy-hero .back-cnt button,
+  .privacy-section .privacy-hero .legal-tabs a {
+    font-size: var(--fs26);
+  }
+
+  .privacy-section .privacy-list .privacy-row .num {
+    font-size: var(--fs50);
+  }
+
+  .privacy-section .privacy-list .privacy-row h2 {
+    font-size: var(--fs36);
+  }
+
+  .privacy-section .privacy-list .privacy-row .row-body p {
+    font-size: var(--fs30);
+  }
+
+  .privacy-section .privacy-list .privacy-contact h2 {
+    font-size: var(--fs40);
+  }
+
+  .privacy-section .privacy-list .privacy-contact a {
+    font-size: var(--fs28);
+  }
+}
+
+@media (max-width: 768px) {
+  .privacy-section .privacy-hero {
+    padding-top: 9%;
+    padding-bottom: 6%;
+  }
+
+  .privacy-section .privacy-hero .back-cnt {
+    margin-bottom: 5%;
+  }
+
+  .privacy-section .privacy-hero .hero-copy {
+    gap: 1rem;
+  }
+
+  .privacy-section .privacy-hero .title {
+    font-size: calc(var(--fs80) * 1.2);
+  }
+
+  .privacy-section .privacy-hero .subtitle {
+    font-size: var(--fs34);
+  }
+
+  .privacy-section .privacy-hero .legal-tabs {
+    margin-top: 6%;
+  }
+
+  .privacy-section .privacy-list {
+    padding-top: 3%;
+  }
+
+  .privacy-section .privacy-list .privacy-row {
+    grid-template-columns: 9% 1fr;
+    row-gap: 1rem;
+    padding: 5% 0;
+  }
+
+  .privacy-section .privacy-list .privacy-row h2 {
+    padding-right: 0;
+    font-size: var(--fs38);
+  }
+
+  .privacy-section .privacy-list .privacy-row .row-body {
+    grid-column: 1 / -1;
+  }
+
+  .privacy-section .privacy-list .privacy-row .row-body p {
+    font-size: var(--fs32);
+  }
+
+  .privacy-section .privacy-list .privacy-contact {
+    padding-top: 6%;
+  }
+
+  .privacy-section .privacy-list .privacy-contact h2 {
+    font-size: var(--fs42);
+  }
+
+  .privacy-section .privacy-list .privacy-contact a {
+    font-size: var(--fs30);
+  }
+}
+
+@media (max-width: 576px) {
+  .privacy-section {
+    padding-bottom: 12%;
+  }
+
+  .privacy-section .privacy-hero {
+    padding: 12% 6% 8%;
+  }
+
+  .privacy-section .privacy-list .privacy-row {
+    grid-template-columns: 12% 1fr;
+  }
+
+  .privacy-section .privacy-list .privacy-contact {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 400px) {
+  .privacy-section .privacy-hero {
+    padding: 18% 6% 10%;
+  }
+
+  .privacy-section .privacy-hero .eyebrow {
+    font-size: var(--fs28);
+  }
+
+  .privacy-section .privacy-hero .title {
+    font-size: var(--fs80);
+  }
+
+  .privacy-section .privacy-hero .subtitle {
+    font-size: var(--fs38);
+  }
+
+  .privacy-section .privacy-hero .note {
+    font-size: var(--fs30);
+  }
+
+  .privacy-section .privacy-hero .legal-tabs {
+    gap: 1.5rem;
+  }
+
+  .privacy-section .privacy-hero .back-cnt button,
+  .privacy-section .privacy-hero .legal-tabs a {
+    font-size: var(--fs32);
+  }
+
+  .privacy-section .privacy-list .privacy-row .num {
+    font-size: var(--fs56);
+  }
+
+  .privacy-section .privacy-list .privacy-row h2 {
+    font-size: var(--fs42);
+  }
+
+  .privacy-section .privacy-list .privacy-row .row-body p {
+    font-size: var(--fs36);
+  }
+
+  .privacy-section .privacy-list .privacy-contact h2 {
+    font-size: var(--fs46);
+  }
+
+  .privacy-section .privacy-list .privacy-contact a {
+    font-size: var(--fs34);
+  }
+}
+
+@media (max-width: 340px) {
+}
