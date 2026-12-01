@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+<<<<<<< Updated upstream
 import "./style.css";
 
 const sitemapSections = [
@@ -89,3 +90,28 @@ const SiteMapPage = () => {
 };
 
 export default SiteMapPage;
+=======
+// App already referenced this page, but its module was missing from the repository.
+export default function SiteMapPage() {
+  return (
+    <section style={{ padding: "140px 6% 60px" }}>
+      <h1>Sitemap</h1>
+      <ul>
+        {[
+          ["/", "Home"],
+          ["/game", "Games"],
+          ["/team", "Team"],
+          ["/news", "News"],
+          ["/merch", "Merch"],
+          ["/pp", "Privacy Policy"],
+          ["/tc", "Terms and Conditions"],
+        ].map(([path, label]) => (
+          <li key={path}>
+            <Link to={path}>{label}</Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+>>>>>>> Stashed changes

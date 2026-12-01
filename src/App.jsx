@@ -29,6 +29,11 @@ const NotCompatiblePage = lazy(
 
 const SiteMapPage = lazy(() => import("./pages/SiteMapPage/SiteMapPage"));
 const ShopPage = lazy(() => import("./pages/Shop/ShopPage"));
+<<<<<<< Updated upstream
+=======
+const MerchPolicy = lazy(() => import("./pages/Shop/MerchPolicy"));
+const ProductDetail = lazy(() => import("./pages/ProductDetail/ProductDetail"));
+>>>>>>> Stashed changes
 
 import Recaptcha from "./auth/Recaptcha";
 
@@ -92,6 +97,14 @@ const router = createBrowserRouter([
         element: <ShopPage />,
       },
       {
+<<<<<<< Updated upstream
+=======
+        path: "merch/:slug",
+        element: <ProductDetail />,
+      },
+      { path: "merch/policies/:policy", element: <MerchPolicy /> },
+      {
+>>>>>>> Stashed changes
         path: "*",
         element: <NotfoundSection />,
       },
