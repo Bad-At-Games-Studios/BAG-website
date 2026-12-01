@@ -213,3 +213,37 @@ test("HTTP: verified capture confirms; mismatched amount and forged callbacks ne
     globalThis.fetch = originalFetch;
   }
 });
+test("HTTP: preview catalog bypasses a configured database and cannot create an order", async () => {
+  process.env.MERCH_PREVIEW_ONLY = "true";
+  process.env.SUPABASE_URL = "https://configured.invalid";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "configured-test-key";
+  globalThis.__merchTestDb = {
+    rpc() {
+      throw new Error("Preview must not touch inventory");
+    },
+  };
+  const catalog = await request("catalog", { method: "GET" });
+  assert.equal(catalog.code, 200);
+  assert.equal(catalog.body.enabled, false);
+  assert.deepEqual(
+    catalog.body.products
+      .find((product) => product.id === "tee")
+      .variants.map((variant) => variant.size),
+    ["S", "M", "XL", "2XL"],
+  );
+  assert.ok(
+    catalog.body.products[0].variants.every(
+      (variant) => variant.price === null && variant.available === null,
+    ),
+  );
+  assert.equal(
+    catalog.body.products.find((product) => product.id === "cap").status,
+    "sold_out",
+  );
+  const created = await request("create", {
+    headers: { origin: process.env.STORE_ORIGIN },
+    body: {},
+  });
+  assert.equal(created.code, 503);
+  assert.equal(created.body.error, "Checkout is not enabled.");
+});

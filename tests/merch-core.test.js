@@ -21,6 +21,7 @@ test("HMAC accepts authentic signatures; rejects tampering, malformed and missin
 });
 const env = {
   MERCH_CHECKOUT_ENABLED: "true",
+  MERCH_PREVIEW_ONLY: "false",
   RAZORPAY_MODE: "test",
   RAZORPAY_KEY_ID: "rzp_test_example",
   RAZORPAY_KEY_SECRET: "secret",
@@ -37,6 +38,11 @@ const env = {
 test("checkout fails closed; live mode requires all approvals and matching keys", () => {
   assert.equal(checkoutEnabled({}), false);
   assert.equal(checkoutEnabled(env), true);
+  assert.equal(
+    checkoutEnabled({ ...env, MERCH_PREVIEW_ONLY: undefined }),
+    false,
+  );
+  assert.equal(checkoutEnabled({ ...env, MERCH_PREVIEW_ONLY: "true" }), false);
   const live = {
     ...env,
     RAZORPAY_MODE: "live",

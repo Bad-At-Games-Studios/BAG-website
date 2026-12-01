@@ -273,3 +273,16 @@ Implementation-session checks:
 10. Emergency stop: set MERCH_CHECKOUT_ENABLED=false and redeploy, and set
     merch_settings.enabled=false immediately. Keep webhooks / jobs running to
     reconcile already-created payments. Never disable verification to stop sales.
+
+## Storefront-only review (default)
+
+The default `/merch` page uses `StorePreview.jsx` and local display-only products.
+It makes no store API requests and loads no Razorpay script. No backend accounts,
+migrations, keys, emails or inventory configuration are needed for this review.
+`/shop` remains a compatibility alias; product and draft policy routes are preserved.
+
+Leave `VITE_MERCH_PREVIEW_ONLY` and `MERCH_PREVIEW_ONLY` unset or set to `true`.
+The UI and server independently default to preview mode. Future checkout testing
+requires explicitly setting BOTH to `false`, plus the existing checkout gates.
+Never set those flags merely to review the layout. Prices and stock remain unset;
+illustrations and the preview notice are clearly identified.

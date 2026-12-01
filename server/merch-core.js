@@ -15,6 +15,7 @@ export function checkoutEnabled(env) {
   const prefix =
     mode === "test" ? "rzp_test_" : mode === "live" ? "rzp_live_" : null;
   return Boolean(
+    env.MERCH_PREVIEW_ONLY === "false" &&
     env.MERCH_CHECKOUT_ENABLED === "true" &&
     prefix &&
     env.RAZORPAY_KEY_ID?.startsWith(prefix) &&

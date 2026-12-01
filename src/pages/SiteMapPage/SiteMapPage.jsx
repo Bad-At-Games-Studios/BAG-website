@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-<<<<<<< Updated upstream
 import "./style.css";
 
 const sitemapSections = [
@@ -11,26 +10,26 @@ const sitemapSections = [
       { name: "All Games", path: "/game" },
       { name: "Our Team", path: "/team" },
       { name: "News", path: "/news" },
-      { name: "Contact", path: "/contact" },
+      { name: "Merch", path: "/merch" },
     ],
   },
   {
     title: "Our Games",
     description: "Discover games developed and published by BADAT Games.",
     links: [
-      { name: "Not Compatible", path: "/game/not-compatible" },
-      { name: "Uninvited", path: "/game/uninvited" },
-      { name: "Stay Ahead", path: "/game/stayahead" },
-      { name: "Supermarket Showdown", path: "/game/supermarketshowdown" },
+      { name: "Not Compatible", path: "/notcompatible" },
+      { name: "Uninvited", path: "/uninvited" },
+      { name: "Stay Ahead", path: "/stayahead" },
+      { name: "Supermarket Showdown", path: "/supermarketshowdown" },
     ],
   },
   {
     title: "Studio",
     description: "Learn more about our work and services.",
     links: [
-      { name: "About Us", path: "/about" },
-      { name: "Co-Development", path: "/co-development" },
-      { name: "Careers", path: "/careers" },
+      { name: "About Us", path: "/#aboutId" },
+      { name: "Co-Development", path: "/#servicesId" },
+      { name: "Team", path: "/team" },
     ],
   },
   {
@@ -90,28 +89,3 @@ const SiteMapPage = () => {
 };
 
 export default SiteMapPage;
-=======
-// App already referenced this page, but its module was missing from the repository.
-export default function SiteMapPage() {
-  return (
-    <section style={{ padding: "140px 6% 60px" }}>
-      <h1>Sitemap</h1>
-      <ul>
-        {[
-          ["/", "Home"],
-          ["/game", "Games"],
-          ["/team", "Team"],
-          ["/news", "News"],
-          ["/merch", "Merch"],
-          ["/pp", "Privacy Policy"],
-          ["/tc", "Terms and Conditions"],
-        ].map(([path, label]) => (
-          <li key={path}>
-            <Link to={path}>{label}</Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
->>>>>>> Stashed changes

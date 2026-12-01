@@ -131,6 +131,10 @@ export default async function handler(req, res) {
   );
   try {
     if (action === "catalog" && req.method === "GET") {
+      if (env.MERCH_PREVIEW_ONLY !== "false")
+        return res
+          .status(200)
+          .json({ products: previewProducts, enabled: false, shipping: null });
       if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
         return res
           .status(200)
@@ -278,12 +282,10 @@ export default async function handler(req, res) {
         body.quotedTotal !== order.total
       ) {
         await rpc(client, "merch_release", { p_id: order.id });
-        return res
-          .status(409)
-          .json({
-            error:
-              "Prices changed. Reload the store and review the new total before paying.",
-          });
+        return res.status(409).json({
+          error:
+            "Prices changed. Reload the store and review the new total before paying.",
+        });
       }
       let razorId = order.razorpay_order_id;
       if (
@@ -310,20 +312,16 @@ export default async function handler(req, res) {
         order.status !== "reserved" ||
         Date.parse(order.expires_at) <= Date.now()
       )
-        return res
-          .status(409)
-          .json({
-            error:
-              "Checkout is pending or expired. Check payment status; do not pay again if debited.",
-          });
-      return res
-        .status(200)
-        .json({
-          key: env.RAZORPAY_KEY_ID,
-          razorpayOrderId: razorId,
-          total: order.total,
-          number: `BAG-${order.number}`,
+        return res.status(409).json({
+          error:
+            "Checkout is pending or expired. Check payment status; do not pay again if debited.",
         });
+      return res.status(200).json({
+        key: env.RAZORPAY_KEY_ID,
+        razorpayOrderId: razorId,
+        total: order.total,
+        number: `BAG-${order.number}`,
+      });
     }
     await rpc(client, "merch_expire");
     let order = await getOrder(client, body.id, body.token);
@@ -334,20 +332,16 @@ export default async function handler(req, res) {
         !order.razorpay_order_id ||
         order.razorpay_order_id.startsWith("creating:")
       )
-        return res
-          .status(409)
-          .json({
-            error:
-              "Cannot resume this checkout. Check payment status or wait for the reservation to expire.",
-          });
-      return res
-        .status(200)
-        .json({
-          key: env.RAZORPAY_KEY_ID,
-          razorpayOrderId: order.razorpay_order_id,
-          total: order.total,
-          number: `BAG-${order.number}`,
+        return res.status(409).json({
+          error:
+            "Cannot resume this checkout. Check payment status or wait for the reservation to expire.",
         });
+      return res.status(200).json({
+        key: env.RAZORPAY_KEY_ID,
+        razorpayOrderId: order.razorpay_order_id,
+        total: order.total,
+        number: `BAG-${order.number}`,
+      });
     }
     if (action === "verify") {
       if (
@@ -367,28 +361,22 @@ export default async function handler(req, res) {
       );
       await notify(client);
     }
-    return res
-      .status(200)
-      .json({
-        number: `BAG-${order.number}`,
-        status: order.status,
-        fulfilment: order.fulfilment,
-        tracking: order.tracking,
-      });
+    return res.status(200).json({
+      number: `BAG-${order.number}`,
+      status: order.status,
+      fulfilment: order.fulfilment,
+      tracking: order.tracking,
+    });
   } catch (error) {
     if (error.message === "invalid_reference")
-      return res
-        .status(404)
-        .json({
-          error:
-            "Order reference not found. If debited, contact support before paying again.",
-        });
-    // Never return provider errors, customer details or credentials to the client/logs.
-    return res
-      .status(503)
-      .json({
+      return res.status(404).json({
         error:
-          "Unable to complete this step. Check payment status before retrying. Contact support if debited.",
+          "Order reference not found. If debited, contact support before paying again.",
       });
+    // Never return provider errors, customer details or credentials to the client/logs.
+    return res.status(503).json({
+      error:
+        "Unable to complete this step. Check payment status before retrying. Contact support if debited.",
+    });
   }
 }

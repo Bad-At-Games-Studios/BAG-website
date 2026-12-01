@@ -4,7 +4,7 @@ export const previewProducts = [
     id: "tee",
     slug: "oversized-t-shirt",
     name: "Bad At Games Oversized T-Shirt",
-    description: "White · 240 GSM heavyweight · Oversized fit",
+    description: "White / 240 GSM heavyweight / Oversized fit",
     image: "/merch-tee.svg",
     status: "coming_soon",
     variants: ["S", "M", "XL", "2XL"].map((size) => ({

@@ -29,11 +29,8 @@ const NotCompatiblePage = lazy(
 
 const SiteMapPage = lazy(() => import("./pages/SiteMapPage/SiteMapPage"));
 const ShopPage = lazy(() => import("./pages/Shop/ShopPage"));
-<<<<<<< Updated upstream
-=======
 const MerchPolicy = lazy(() => import("./pages/Shop/MerchPolicy"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail/ProductDetail"));
->>>>>>> Stashed changes
 
 import Recaptcha from "./auth/Recaptcha";
 
@@ -93,18 +90,16 @@ const router = createBrowserRouter([
         element: <SiteMapPage />,
       },
       {
-        path: "shop",
+        path: "merch",
         element: <ShopPage />,
       },
       {
-<<<<<<< Updated upstream
-=======
         path: "merch/:slug",
         element: <ProductDetail />,
       },
       { path: "merch/policies/:policy", element: <MerchPolicy /> },
+      { path: "shop", element: <ShopPage /> },
       {
->>>>>>> Stashed changes
         path: "*",
         element: <NotfoundSection />,
       },
@@ -113,17 +108,21 @@ const router = createBrowserRouter([
 ]);
 
 function App() {
-  return (
+  const site = (
     <>
-      <GoogleReCaptchaProvider
-        reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-      >
-        <Recaptcha />
-        <Analytics />
-        <SpeedInsights />
-        <RouterProvider router={router} />
-      </GoogleReCaptchaProvider>
+      <Analytics />
+      <SpeedInsights />
+      <RouterProvider router={router} />
     </>
+  );
+  const recaptchaKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY;
+  return recaptchaKey ? (
+    <GoogleReCaptchaProvider reCaptchaKey={recaptchaKey}>
+      <Recaptcha />
+      {site}
+    </GoogleReCaptchaProvider>
+  ) : (
+    site
   );
 }
 

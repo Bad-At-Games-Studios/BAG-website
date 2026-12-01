@@ -1,16 +1,16 @@
-<<<<<<< Updated upstream
-import "./style.css";
-
-const ShopPage = () => {
-  return (
-    <section className="shop-page">
-      <h1>coming soon...</h1>
-=======
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { previewProducts, money } from "../../merch/catalog";
 import { policies } from "../../merch/policies";
 import "./merch.css";
+import StorePreview from "./StorePreview";
+export default function ShopPage() {
+  return import.meta.env.VITE_MERCH_PREVIEW_ONLY !== "false" ? (
+    <StorePreview />
+  ) : (
+    <CheckoutStore />
+  );
+}
 async function api(action, body) {
   const response = await fetch(
     `/api/merch?action=${action}`,
@@ -43,7 +43,7 @@ function loadCheckout() {
     document.body.appendChild(script);
   });
 }
-export default function ShopPage() {
+function CheckoutStore() {
   const { slug } = useParams();
   const [catalog, setCatalog] = useState({
     products: previewProducts,
@@ -501,7 +501,6 @@ export default function ShopPage() {
           </Link>
         ))}
       </nav>
->>>>>>> Stashed changes
     </section>
   );
 }
