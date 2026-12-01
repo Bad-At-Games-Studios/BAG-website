@@ -1,0 +1,849 @@
+/* DROP 001 is scoped to the storefront; existing page and policy styles stay intact. */
+.drop-store {
+  --drop-red: var(--bag-color-red-100, #ed111c);
+  --drop-ink: #111111;
+  --drop-white: #ffffff;
+  --drop-muted: #adada9;
+  --drop-line: #333331;
+  background: var(--drop-ink);
+  color: var(--drop-white);
+  padding-top: 94px;
+  font:
+    400 16px/1.65 Inter,
+    sans-serif;
+  overflow-wrap: break-word;
+}
+.drop-store *,
+.drop-store *::before,
+.drop-store *::after {
+  box-sizing: border-box;
+}
+.drop-wrap {
+  width: min(1440px, 100%);
+  margin-inline: auto;
+  padding-inline: clamp(20px, 5vw, 80px);
+}
+.drop-store h1,
+.drop-store h2,
+.drop-store h3,
+.drop-store p,
+.drop-store figure {
+  margin: 0;
+}
+.drop-store h1,
+.drop-store h2 {
+  font-family: Anton, sans-serif;
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+}
+.drop-store h2 {
+  font-size: clamp(34px, 4vw, 60px);
+}
+.drop-store a {
+  color: inherit;
+  text-decoration: none;
+}
+.drop-store button,
+.drop-store summary {
+  font: inherit;
+}
+.drop-store button {
+  cursor: pointer;
+  border-radius: 0;
+}
+.drop-store :focus-visible {
+  outline: 3px solid var(--drop-red);
+  outline-offset: 5px;
+}
+.drop-store button:disabled {
+  cursor: not-allowed;
+}
+.drop-eyebrow {
+  color: var(--drop-red);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.15em;
+  font-weight: 750;
+}
+.drop-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.drop-skip-link {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  z-index: 2000;
+  transform: translateY(-200%);
+  padding: 12px 20px;
+  background: white;
+  color: #111 !important;
+}
+.drop-skip-link:focus {
+  transform: translateY(0);
+}
+.drop-hero {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 6%;
+  padding-top: 38px;
+  padding-bottom: 62px;
+  align-items: center;
+}
+.drop-hero-copy {
+  position: relative;
+  min-width: 0;
+  padding-block: 20px;
+}
+.drop-hero h1 {
+  font-size: clamp(110px, 15vw, 216px);
+  letter-spacing: -0.055em;
+  line-height: 0.91;
+  margin: 28px 0 32px;
+}
+.drop-hero h1 span {
+  display: block;
+  color: var(--drop-red);
+  position: relative;
+  padding-bottom: 8px;
+}
+.drop-hero h1 span::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  left: 2px;
+  width: 82%;
+  height: 5px;
+  background: #fff;
+  clip-path: polygon(
+    0 60%,
+    25% 0,
+    64% 42%,
+    100% 15%,
+    90% 65%,
+    42% 90%,
+    12% 80%
+  );
+  transform: rotate(-5deg);
+}
+.drop-hero h2 {
+  font-family: Inter, sans-serif;
+  font-weight: 800;
+  font-size: clamp(23px, 2.35vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+.drop-hero-description {
+  color: #c6c6c1;
+  margin-top: 18px !important;
+  font-size: 16px;
+}
+.drop-explore {
+  display: inline-flex;
+  gap: 32px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--drop-red);
+  color: #111 !important;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  padding: 17px 22px;
+  margin-top: 30px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+.drop-explore:hover {
+  background: #fff;
+}
+.drop-explore span {
+  font-size: 23px;
+  line-height: 1;
+}
+.drop-issue {
+  margin-top: 36px !important;
+  color: var(--drop-muted);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+}
+.drop-hero-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  min-width: 0;
+  background: #232323;
+}
+.drop-hero-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.drop-hero-photo figcaption {
+  position: absolute;
+  bottom: 18px;
+  left: 18px;
+  background: #111;
+  color: #fff;
+  padding: 7px 10px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.drop-photo-corner {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  width: 30px;
+  height: 30px;
+  border-top: 1px solid white;
+  border-right: 1px solid white;
+}
+.drop-divider {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  border-block: 1px solid var(--drop-line);
+  padding: 16px clamp(20px, 5vw, 80px);
+  color: var(--drop-muted);
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+.drop-feature {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 7%;
+  align-items: start;
+  padding-top: 88px;
+  padding-bottom: 92px;
+  scroll-margin-top: 100px;
+}
+.drop-gallery {
+  min-width: 0;
+}
+.drop-gallery-main {
+  width: 100%;
+  display: block;
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: #dfdcd5;
+  border: 1px solid #363636;
+  padding: 0;
+}
+.drop-gallery-main > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.drop-zoom {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: #111;
+  color: #fff;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 25px;
+}
+.drop-image-index {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  background: #111;
+  color: #fff;
+  padding: 5px 9px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+.drop-gallery-caption {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  color: #ccc;
+  font-size: 11px;
+  text-transform: uppercase;
+  margin-top: 14px !important;
+}
+.drop-gallery-caption span {
+  font-size: 8px;
+  color: #999;
+  letter-spacing: 0.07em;
+  text-align: right;
+}
+.drop-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 18px;
+}
+.drop-thumbnails button {
+  position: relative;
+  padding: 0;
+  border: 2px solid transparent;
+  background: #282828;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+.drop-thumbnails button img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.65;
+  transition: opacity 0.15s;
+}
+.drop-thumbnails button[aria-pressed="true"] {
+  border-color: var(--drop-red);
+}
+.drop-thumbnails button[aria-pressed="true"] img,
+.drop-thumbnails button:hover img {
+  opacity: 1;
+}
+.drop-thumbnails button span {
+  position: absolute;
+  left: 4px;
+  bottom: 3px;
+  font-size: 8px;
+  padding-inline: 4px;
+  background: #111;
+  color: #fff;
+}
+.drop-product-info {
+  padding-top: 10px;
+  min-width: 0;
+}
+.drop-product-info h2 {
+  margin-top: 15px;
+  font-size: clamp(34px, 3.7vw, 53px);
+}
+.drop-metadata {
+  color: #b8b8b4;
+  font-size: 12px;
+  margin-top: 16px !important;
+  letter-spacing: 0.04em;
+}
+.drop-tagline {
+  font-size: 17px;
+  line-height: 1.5;
+  margin-top: 25px !important;
+  color: #f1f1ee;
+}
+.drop-description {
+  color: var(--drop-muted);
+  font-size: 13px;
+  margin-top: 15px !important;
+  max-width: 480px;
+}
+.drop-highlights {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 15px;
+  border-block: 1px solid var(--drop-line);
+  padding-block: 24px;
+  margin: 28px 0;
+}
+.drop-highlights dt {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.drop-highlights dd {
+  margin: 3px 0 0;
+  font-size: 11px;
+  color: var(--drop-muted);
+}
+.drop-size-options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  gap: 10px;
+}
+.drop-size-options legend {
+  padding: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.drop-size-options legend span {
+  color: var(--drop-red);
+}
+.drop-size-options button {
+  flex: 1;
+  min-height: 46px;
+  border: 1px solid #555;
+  background: transparent;
+  color: white;
+  font-size: 14px;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.drop-size-options button:hover {
+  border-color: white;
+}
+.drop-size-options button[aria-pressed="true"] {
+  color: #fff;
+  border: 2px solid var(--drop-red);
+  background: #2a1717;
+}
+.drop-size-options button:disabled {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+.drop-size-guide {
+  margin-top: 17px;
+  font-size: 11px;
+}
+.drop-size-guide summary {
+  display: flex;
+  justify-content: space-between;
+  cursor: pointer;
+  padding-block: 10px;
+  border-bottom: 1px solid var(--drop-line);
+  letter-spacing: 0.08em;
+  list-style: none;
+}
+.drop-size-guide summary::-webkit-details-marker {
+  display: none;
+}
+.drop-size-guide[open] summary span {
+  transform: rotate(45deg);
+}
+.drop-size-guide p {
+  padding-block: 12px;
+  color: var(--drop-muted);
+}
+.drop-purchase {
+  margin-top: 22px;
+}
+.drop-price {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.drop-stock {
+  color: var(--drop-muted);
+  font-size: 11px;
+  margin-top: 5px !important;
+}
+.drop-checkout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 17px 20px;
+  margin-top: 18px;
+  color: #b3b3ad;
+  background: #282827;
+  border: 1px solid #424240;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.1em;
+}
+.drop-checkout span {
+  font-size: 22px;
+}
+.drop-preview-note {
+  color: #a0a09b;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin-top: 12px !important;
+}
+.drop-details {
+  padding-block: 62px 80px;
+  border-top: 1px solid var(--drop-line);
+}
+.drop-section-heading {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.drop-section-heading h2 {
+  font-size: clamp(42px, 6vw, 78px);
+}
+.drop-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.drop-detail-card > div {
+  aspect-ratio: 4 / 5;
+  background: #282828;
+  overflow: hidden;
+}
+.drop-detail-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.drop-detail-fit img {
+  object-position: 50% 43% !important;
+}
+.drop-detail-chest img {
+  object-fit: contain;
+  background: #d2d0ca;
+}
+.drop-detail-back img {
+  object-fit: cover;
+}
+.drop-detail-card figcaption {
+  margin-top: 13px;
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  font-weight: 650;
+  display: flex;
+  gap: 13px;
+}
+.drop-detail-card figcaption span {
+  color: var(--drop-red);
+  font-weight: 750;
+}
+.drop-cap {
+  padding-block: 65px 80px;
+  border-block: 1px solid var(--drop-line);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9%;
+  align-items: center;
+}
+.drop-cap-photo {
+  aspect-ratio: 6 / 5;
+  background: #dedbd4;
+}
+.drop-cap-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.drop-cap-copy h2 {
+  margin-top: 20px;
+  font-size: clamp(36px, 4.5vw, 64px);
+}
+.drop-cap-copy > p:not(.drop-eyebrow) {
+  max-width: 360px;
+  font-size: 14px;
+  color: #bebeb9;
+  margin-top: 20px;
+}
+.drop-sold-out {
+  display: inline-flex;
+  align-items: center;
+  margin-top: 27px;
+  padding: 10px 26px;
+  border: 1px solid #666;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+}
+.drop-muted {
+  color: var(--drop-muted);
+  font-size: 12px !important;
+}
+.drop-closing {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7%;
+  align-items: center;
+  padding-block: 90px;
+}
+.drop-closing h2 {
+  margin-top: 25px;
+  font-size: clamp(45px, 5.5vw, 80px);
+}
+.drop-closing h2 span {
+  color: var(--drop-red);
+}
+.drop-closing > div > p:not(.drop-eyebrow) {
+  color: var(--drop-muted);
+  max-width: 360px;
+  margin-top: 25px;
+  font-size: 14px;
+}
+.drop-back-link {
+  display: inline-flex;
+  gap: 30px;
+  padding-block: 11px;
+  border-bottom: 1px solid #aaa;
+  margin-top: 27px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+.drop-back-link:hover {
+  color: var(--drop-red);
+}
+.drop-closing figure {
+  min-width: 0;
+}
+.drop-closing figure img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  object-position: 50% 35%;
+  display: block;
+}
+.drop-closing figcaption {
+  color: var(--drop-muted);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  margin-top: 12px;
+}
+.drop-policies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 28px;
+  border-top: 1px solid var(--drop-line);
+  padding-block: 24px;
+  font-size: 10px;
+  color: #b0b0ab;
+}
+.drop-policies a:hover {
+  color: white;
+  text-decoration: underline;
+}
+.drop-lightbox {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: white;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+}
+.drop-lightbox::backdrop {
+  background: rgb(0 0 0 / 0.94);
+}
+.drop-lightbox-content {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1100px);
+  height: 100%;
+  margin: auto;
+  padding: 24px;
+}
+.drop-lightbox-close {
+  align-self: flex-end;
+  background: #222;
+  border: 1px solid #777;
+  color: white;
+  padding: 10px 15px;
+  font-size: 11px !important;
+  letter-spacing: 0.1em;
+}
+.drop-lightbox-close span {
+  margin-left: 20px;
+  font-size: 22px;
+}
+.drop-lightbox-content > img {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  object-fit: contain;
+  padding-block: 12px;
+}
+.drop-lightbox-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  padding-top: 8px;
+}
+.drop-lightbox-controls p {
+  font-size: 12px;
+  text-align: center;
+}
+.drop-lightbox-controls button {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid #666;
+  color: white;
+  background: #222;
+  font-size: 20px;
+}
+.drop-not-found {
+  min-height: 65vh;
+  padding: 160px 7% 70px;
+}
+.drop-not-found a {
+  display: inline-block;
+  margin-top: 30px;
+  text-decoration: underline;
+}
+@media (min-width: 1600px) {
+  .drop-divider {
+    padding-inline: max(80px, calc((100vw - 1280px) / 2));
+  }
+}
+@media (max-width: 1000px) {
+  .drop-hero {
+    gap: 5%;
+  }
+  .drop-hero h1 {
+    font-size: 15vw;
+  }
+  .drop-feature {
+    gap: 5%;
+  }
+  .drop-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 18px;
+  }
+  .drop-product-info h2 {
+    font-size: 34px;
+  }
+}
+@media (max-width: 760px) {
+  .drop-store {
+    padding-top: 82px;
+  }
+  .drop-hero,
+  .drop-feature,
+  .drop-cap,
+  .drop-closing {
+    grid-template-columns: 1fr;
+  }
+  .drop-hero {
+    padding-top: 20px;
+    padding-bottom: 32px;
+    gap: 30px;
+  }
+  .drop-hero-copy {
+    padding-block: 0;
+  }
+  .drop-hero h1 {
+    font-size: clamp(72px, 19vw, 130px);
+    margin-block: 23px 25px;
+    letter-spacing: -0.04em;
+  }
+  .drop-hero h1 span {
+    display: inline-block;
+    margin-left: 0.06em;
+  }
+  .drop-hero h2 {
+    font-size: 25px;
+  }
+  .drop-hero h2 br {
+    display: none;
+  }
+  .drop-hero-description {
+    font-size: 14px;
+    margin-top: 13px !important;
+  }
+  .drop-explore {
+    margin-top: 23px;
+  }
+  .drop-issue {
+    position: absolute;
+    bottom: 17px;
+    right: 0;
+    font-size: 8px;
+    letter-spacing: 0.07em;
+    max-width: 85px;
+    text-align: right;
+  }
+  .drop-hero-photo {
+    aspect-ratio: 4 / 5;
+  }
+  .drop-divider span:last-child {
+    display: none;
+  }
+  .drop-feature {
+    padding-top: 44px;
+    padding-bottom: 55px;
+    gap: 36px;
+    scroll-margin-top: 80px;
+  }
+  .drop-product-info {
+    padding-top: 0;
+  }
+  .drop-product-info h2 {
+    font-size: clamp(36px, 8.5vw, 52px);
+  }
+  .drop-description {
+    max-width: none;
+    font-size: 14px;
+  }
+  .drop-highlights dd {
+    font-size: 12px;
+  }
+  .drop-details {
+    padding-block: 45px;
+  }
+  .drop-section-heading {
+    display: block;
+  }
+  .drop-section-heading h2 {
+    margin-top: 15px;
+  }
+  .drop-cap {
+    gap: 30px;
+    padding-block: 45px;
+    scroll-margin-top: 80px;
+  }
+  .drop-cap-copy h2 {
+    font-size: 42px;
+  }
+  .drop-cap-copy > p:not(.drop-eyebrow) {
+    max-width: none;
+  }
+  .drop-closing {
+    padding-block: 55px;
+    gap: 36px;
+  }
+  .drop-closing h2 {
+    font-size: clamp(45px, 11vw, 72px);
+  }
+  .drop-policies {
+    font-size: 11px;
+  }
+  .drop-lightbox-content {
+    padding: 16px;
+  }
+}
+@media (max-width: 380px) {
+  .drop-hero h1 {
+    font-size: 18vw;
+  }
+  .drop-issue {
+    position: static;
+    max-width: none;
+    text-align: left;
+    margin-top: 20px !important;
+  }
+  .drop-detail-grid {
+    gap: 22px 12px;
+  }
+  .drop-detail-card figcaption {
+    font-size: 9px;
+    gap: 8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drop-store *,
+  .drop-store *::before,
+  .drop-store *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
