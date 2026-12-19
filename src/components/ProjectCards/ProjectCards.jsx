@@ -54,7 +54,7 @@ const ProjectCards = ({ cardDetail }) => {
       </div>
       <div className="project-btn">
         {cardDetail.link === null ? (
-          <Link className="coming-soon-btn">Coming Soon</Link>
+          <span className="coming-soon-btn">Coming Soon</span>
         ) : (
           <>
             <Link

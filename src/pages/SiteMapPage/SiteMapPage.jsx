@@ -20,7 +20,6 @@ const sitemapSections = [
       { name: "Not Compatible", path: "/notcompatible" },
       { name: "Uninvited", path: "/uninvited" },
       { name: "Stay Ahead", path: "/stayahead" },
-      { name: "Supermarket Showdown", path: "/supermarketshowdown" },
     ],
   },
   {

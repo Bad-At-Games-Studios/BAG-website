@@ -1,17 +1,35 @@
 import { createClient } from "@supabase/supabase-js";
+import { waitUntil } from "@vercel/functions";
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { pilotAllowed } from "../server/merch-pilot.js";
+import { emailHtml } from "../server/merch-email.js";
+import { handleMerchAdmin, normalizePromo } from "../server/merch-admin.js";
 import { previewProducts } from "../src/merch/catalog.js";
 import {
   hash,
   validSignature,
   checkoutEnabled,
   validateOrder,
+  validateItems,
   paymentMatches,
   emailText,
 } from "../server/merch-core.js";
 export const config = { api: { bodyParser: false } };
 export const maxDuration = 60;
 const env = process.env;
+function serviceablePin(pin) {
+  const pins = env.MERCH_SERVICEABLE_PINS?.trim();
+  return !pins || pins.split(",").some((value) => value.trim() === pin);
+}
+function logWebhook(result, details = {}) {
+  console.info(
+    JSON.stringify({ component: "merch_webhook", result, ...details }),
+  );
+}
+
+function captureRef(paymentId) {
+  return hash(paymentId).slice(0, 16);
+}
 function db() {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY)
     throw new Error("not_configured");
@@ -21,6 +39,17 @@ function db() {
 }
 async function rpc(client, name, args = {}) {
   const { data, error } = await client.rpc(name, args);
+  if (
+    error &&
+    [
+      "rate_limited",
+      "out_of_stock",
+      "unavailable",
+      "store_disabled",
+      "invalid_promo",
+    ].includes(error.message)
+  )
+    throw new Error(error.message);
   if (error) throw new Error("database_error");
   return data;
 }
@@ -36,7 +65,7 @@ async function razor(path, body) {
       "Content-Type": "application/json",
     },
     ...(body ? { body: JSON.stringify(body) } : {}),
-    signal: AbortSignal.timeout(12000),
+    signal: AbortSignal.timeout(5000),
   });
   if (!response.ok) throw new Error("payment_provider_error");
   return response.json();
@@ -68,44 +97,178 @@ async function confirm(client, order, payment) {
     p_currency: payment.currency,
   });
 }
-async function notify(client) {
+async function reconcileCapture(client, entity) {
+  let { data: order, error } = await client
+    .from("merch_orders")
+    .select("*")
+    .eq("razorpay_order_id", entity.order_id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!order) {
+    // Recover a provider order created just before a network/database interruption.
+    const remote = await razor(`orders/${encodeURIComponent(entity.order_id)}`);
+    if (!/^[a-f0-9-]{36}$/i.test(remote.receipt || "")) return;
+    const result = await client
+      .from("merch_orders")
+      .select("*")
+      .eq("id", remote.receipt)
+      .maybeSingle();
+    order = result.data;
+    if (
+      result.error ||
+      !order ||
+      order.total !== remote.amount ||
+      remote.currency !== "INR" ||
+      !order.razorpay_order_id?.startsWith("creating:")
+    )
+      throw new Error("unknown_order");
+    await update(
+      client,
+      "merch_orders",
+      { razorpay_order_id: entity.order_id },
+      order.id,
+    );
+    order.razorpay_order_id = entity.order_id;
+  }
+  // Fetch authoritative current state, rather than trusting event ordering.
+  await confirm(
+    client,
+    order,
+    await razor(`payments/${encodeURIComponent(entity.id)}`),
+  );
+}
+async function drainCaptures(client) {
+  const { data, error } = await client
+    .from("merch_captures")
+    .select("*")
+    .order("last_attempt", { nullsFirst: true })
+    .limit(10);
+  if (error) throw error;
+  const results = await Promise.allSettled(
+    data.map(async (event) => {
+      const ref = captureRef(event.payment_id);
+      try {
+        const attempt = await client
+          .from("merch_captures")
+          .update({ last_attempt: new Date().toISOString() })
+          .eq("payment_id", event.payment_id);
+        if (attempt.error) throw attempt.error;
+        await reconcileCapture(client, {
+          id: event.payment_id,
+          order_id: event.provider_order,
+        });
+        const removed = await client
+          .from("merch_captures")
+          .delete()
+          .eq("payment_id", event.payment_id);
+        if (removed.error) throw removed.error;
+        logWebhook("processed", { ref });
+      } catch (error) {
+        logWebhook("processing_failed", { ref });
+        throw error;
+      }
+    }),
+  );
+  return results.filter((r) => r.status === "rejected").length;
+}
+async function claimOrderEmails(client, orderId, event) {
+  const now = Date.now();
+  const { data, error } = await client
+    .from("merch_outbox")
+    .select("id,attempts")
+    .eq("order_id", orderId)
+    .eq("event", event)
+    .is("sent_at", null)
+    .lt("attempts", 12)
+    .gt("created_at", new Date(now - 23 * 3600000).toISOString())
+    .or("lease_until.is.null,lease_until.lt." + new Date(now).toISOString());
+  if (error) throw new Error("email_claim_failed");
+  // The worker also increments attempts whenever it leases a row.
+  const claims = await Promise.all(
+    data.map(async (job) => {
+      const claimed = await client
+        .from("merch_outbox")
+        .update({
+          attempts: job.attempts + 1,
+          lease_until: new Date(Date.now() + 5 * 60000).toISOString(),
+        })
+        .eq("id", job.id)
+        .eq("attempts", job.attempts)
+        .is("sent_at", null)
+        .select()
+        .maybeSingle();
+      return claimed.error ? null : claimed.data;
+    }),
+  );
+  return claims.filter(Boolean);
+}
+async function notify(client, orderId, event = "capture") {
   if (!env.RESEND_API_KEY || !env.MERCH_FROM_EMAIL || !env.MERCH_OWNER_EMAIL)
     return;
-  const jobs = await rpc(client, "merch_claim_email");
-  for (const job of jobs) {
-    try {
-      // Immutable capture snapshot keeps retry payloads stable even after fulfilment edits.
-      const order = job.payload;
-      const response = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-          "Idempotency-Key": `merch-${job.id}`,
-        },
-        body: JSON.stringify({
-          from: env.MERCH_FROM_EMAIL,
-          to: [
-            job.audience === "owner"
-              ? env.MERCH_OWNER_EMAIL
-              : order.customer.email,
-          ],
-          subject: `Bad At Games — BAG-${order.number}${order.status === "paid_review" ? " — review required" : ""}`,
-          text: emailText(order, job.audience),
-        }),
-        signal: AbortSignal.timeout(10000),
-      });
-      if (!response.ok) throw new Error("email_provider_error");
-      await update(
-        client,
-        "merch_outbox",
-        { sent_at: new Date().toISOString(), lease_until: null },
-        job.id,
-      );
-    } catch {
-      /* Durable outbox; lease expires and scheduled job retries. No PII logs. */
-    }
-  }
+  const jobs = orderId
+    ? await claimOrderEmails(client, orderId, event)
+    : await rpc(client, "merch_claim_email");
+  await Promise.all(
+    jobs.map(async (job) => {
+      try {
+        // Immutable capture snapshot keeps retry payloads stable even after fulfilment edits.
+        const order = job.payload;
+        const copy = emailText(order, job.audience, job.event, job.template_version);
+        const response = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+            "Idempotency-Key": `merch-${job.id}`,
+          },
+          body: JSON.stringify({
+            from: env.MERCH_FROM_EMAIL,
+            reply_to: "badatgamesstudio@gmail.com",
+            to: [
+              job.audience === "owner"
+                ? env.MERCH_OWNER_EMAIL
+                : order.customer.email,
+            ],
+            subject:
+              job.event && job.event !== "capture"
+                ? `BAG-${order.number} · ${job.event}`
+                : `Bad At Games — BAG-${order.number}${order.status === "paid_review" ? " — review required" : ""}`,
+            text: copy,
+            ...(job.template_version >= 1 && {
+              html: emailHtml(copy, job.event === "shipped" ? job.payload.tracking_url : undefined),
+            }),
+          }),
+          signal: AbortSignal.timeout(6000),
+        });
+        if (!response.ok) throw new Error("email_provider_error");
+        await update(
+          client,
+          "merch_outbox",
+          { sent_at: new Date().toISOString(), lease_until: null },
+          job.id,
+        );
+        console.info(
+          JSON.stringify({
+            component: "merch_email",
+            result: "accepted",
+            audience: job.audience,
+            source: orderId ? "checkout" : "worker",
+            ref: job.order_id ? hash(job.order_id).slice(0, 16) : null,
+          }),
+        );
+      } catch {
+        /* Durable outbox; lease expires and scheduled job retries. No PII logs. */
+      }
+    }),
+  );
+}
+function sendInBackground(client, id, event) {
+  const delivery = notify(client, id, event).catch(() => {
+    console.info(
+      JSON.stringify({ component: "merch_email", result: "claim_failed" }),
+    );
+  });
+  if (env.VERCEL === "1") waitUntil(delivery);
 }
 async function rawBody(req) {
   let size = 0;
@@ -129,7 +292,15 @@ export default async function handler(req, res) {
   const action = new URL(req.url, "https://local.invalid").searchParams.get(
     "action",
   );
+  const canCheckout = () => checkoutEnabled(env) && pilotAllowed(req, env);
   try {
+    if (action === "admin")
+      return await handleMerchAdmin(req, res, {
+        client: db,
+        env,
+        readBody: rawBody,
+        onShipped: (client, id) => sendInBackground(client, id, "shipped"),
+      });
     if (action === "catalog" && req.method === "GET") {
       if (env.MERCH_PREVIEW_ONLY !== "false")
         return res
@@ -140,7 +311,11 @@ export default async function handler(req, res) {
           .status(200)
           .json({ products: previewProducts, enabled: false, shipping: null });
       const catalog = await rpc(db(), "merch_catalog");
-      catalog.enabled = catalog.enabled && checkoutEnabled(env);
+      catalog.products = catalog.products.filter(
+        (product) => product.status !== "hidden",
+      );
+
+      catalog.enabled = catalog.enabled && canCheckout();
       catalog.testMode = env.RAZORPAY_MODE === "test";
       return res.status(200).json(catalog);
     }
@@ -159,7 +334,7 @@ export default async function handler(req, res) {
         .order("last_checked_at", { ascending: true, nullsFirst: true })
         .limit(3);
       if (error) throw error;
-      let failed = 0;
+      let failed = await drainCaptures(client);
       for (const order of orders) {
         await update(
           client,
@@ -185,7 +360,9 @@ export default async function handler(req, res) {
     }
     if (
       req.method !== "POST" ||
-      !["create", "verify", "status", "resume", "webhook"].includes(action)
+      !["create", "quote", "verify", "status", "resume", "webhook"].includes(
+        action,
+      )
     )
       return res.status(405).json({ error: "Method not allowed" });
     // Browser endpoints are same-origin only. Webhooks use their own HMAC authentication.
@@ -199,83 +376,132 @@ export default async function handler(req, res) {
         req.headers["x-razorpay-signature"],
         env.RAZORPAY_WEBHOOK_SECRET,
       )
-    )
+    ) {
+      logWebhook("rejected", { signature: "invalid" });
       return res.status(401).json({ error: "Invalid webhook signature" });
-    const body = JSON.parse(raw.toString("utf8"));
-    const client = db();
+    }
+    let body;
+    try {
+      body = JSON.parse(raw.toString("utf8"));
+      if (!body || typeof body !== "object") throw Error();
+    } catch {
+      if (action === "webhook")
+        logWebhook("invalid_body", { signature: "valid" });
+      return res.status(400).json({ error: "Invalid request" });
+    }
     if (action === "webhook") {
-      if (!["payment.captured", "order.paid"].includes(body.event))
+      const rawId = req.headers["x-razorpay-event-id"];
+      const eventId =
+        typeof rawId === "string" && /^[a-zA-Z0-9_-]{1,100}$/.test(rawId)
+          ? rawId
+          : null;
+      const supported = ["payment.captured", "order.paid"].includes(body.event);
+      const eventType =
+        supported || body.event === "payment.failed" ? body.event : "other";
+      const details = {
+        eventId,
+        eventType,
+        signature: "valid",
+        ...(env.VERCEL_ENV === "development" && {
+          ingress:
+            req.headers["x-merch-staging-ingress"] === "tunnel"
+              ? "tunnel"
+              : "local",
+        }),
+      };
+      if (!supported) {
+        logWebhook("ignored", details);
         return res.status(200).json({ ok: true });
-      const entity = body.payload?.payment?.entity;
-      if (!entity?.id || !entity?.order_id) throw new Error("invalid_event");
-      let { data: order, error } = await client
-        .from("merch_orders")
-        .select("*")
-        .eq("razorpay_order_id", entity.order_id)
-        .maybeSingle();
-      if (error) throw error;
-      if (!order) {
-        // Recover a provider order created just before a network/database interruption.
-        const remote = await razor(
-          `orders/${encodeURIComponent(entity.order_id)}`,
-        );
-        if (!/^[a-f0-9-]{36}$/i.test(remote.receipt || ""))
-          return res.status(200).json({ ok: true });
-        const result = await client
-          .from("merch_orders")
-          .select("*")
-          .eq("id", remote.receipt)
-          .maybeSingle();
-        order = result.data;
-        if (
-          result.error ||
-          !order ||
-          order.total !== remote.amount ||
-          remote.currency !== "INR" ||
-          !order.razorpay_order_id?.startsWith("creating:")
-        )
-          throw new Error("unknown_order");
-        await update(
-          client,
-          "merch_orders",
-          { razorpay_order_id: entity.order_id },
-          order.id,
-        );
-        order.razorpay_order_id = entity.order_id;
       }
-      // Fetch authoritative current state, rather than trusting event ordering.
-      await confirm(
-        client,
-        order,
-        await razor(`payments/${encodeURIComponent(entity.id)}`),
-      );
-      await notify(client);
+      const entity = body.payload?.payment?.entity;
+      if (typeof entity?.id !== "string" || !entity.order_id) {
+        logWebhook("invalid_event", details);
+        throw new Error("invalid_event");
+      }
+
+      const ref = captureRef(entity.id);
+      try {
+        const { error } = await db()
+          .from("merch_captures")
+          .upsert(
+            { payment_id: entity.id, provider_order: entity.order_id },
+            { onConflict: "payment_id", ignoreDuplicates: true },
+          );
+        if (error) throw error;
+      } catch (error) {
+        logWebhook("queue_failed", { ...details, ref });
+        throw error;
+      }
+      logWebhook("accepted", { ...details, ref });
       return res.status(200).json({ ok: true });
     }
-    if (action === "create") {
-      if (!checkoutEnabled(env))
+    const client = db();
+    if (action === "quote") {
+      if (!canCheckout())
         return res.status(503).json({ error: "Checkout is not enabled." });
-      let clean;
+      let code, items;
+      try {
+        code = normalizePromo(body.promoCode);
+        items = validateItems(body.items);
+      } catch {
+        return res
+          .status(400)
+          .json({ error: "Check your promo code and bag quantities." });
+      }
+      const quote = await rpc(client, "merch_quote", {
+        p_items: items,
+        p_code: code,
+      });
+      return res.status(200).json({
+        subtotal: quote.subtotal,
+        shipping: quote.shipping,
+        discount: quote.discount,
+        total: quote.total,
+        code,
+      });
+    }
+    if (action === "create") {
+      if (!canCheckout())
+        return res.status(503).json({ error: "Checkout is not enabled." });
+      let clean, code;
       try {
         clean = validateOrder(body);
+        code = normalizePromo(body.promoCode);
       } catch (error) {
         return res.status(400).json({ error: error.message });
       }
+      if (!serviceablePin(clean.customer.pin))
+        return res
+          .status(400)
+          .json({ error: "Delivery is unavailable for this PIN code." });
+      if (clean.items.some((item) => !/^(tee|cap)-/.test(item.variant)))
+        return res.status(400).json({ error: "Product unavailable" });
       const ip =
         req.headers["x-vercel-forwarded-for"] ||
         req.headers["x-forwarded-for"] ||
         req.socket?.remoteAddress ||
         "unknown";
-      const order = await rpc(client, "merch_reserve", {
-        p_id: body.id,
-        p_token: hash(body.token),
-        p_hash: hash(JSON.stringify(clean)),
-        p_customer: clean.customer,
-        p_items: clean.items,
-        p_rate: createHmac("sha256", env.MERCH_RATE_SECRET)
-          .update(String(ip))
-          .digest("hex"),
-      });
+      const order = await rpc(
+        client,
+        code ? "merch_reserve_discount" : "merch_reserve",
+        {
+          ...(code && { p_code: code }),
+          p_id: body.id,
+          p_token: hash(body.token),
+          p_hash: hash(JSON.stringify(code ? { ...clean, code } : clean)),
+          p_customer: clean.customer,
+          p_items: clean.items,
+          p_rate: createHmac("sha256", env.MERCH_RATE_SECRET)
+            .update(String(ip))
+            .digest("hex"),
+        },
+      );
+      if (!Number.isSafeInteger(order.total) || order.total < 100) {
+        await rpc(client, "merch_release", { p_id: order.id });
+        return res
+          .status(409)
+          .json({ error: "The order total must be at least ₹1." });
+      }
       // Client total is only a change detector; the database still sets all prices.
       if (
         !Number.isSafeInteger(body.quotedTotal) ||
@@ -323,12 +549,23 @@ export default async function handler(req, res) {
         number: `BAG-${order.number}`,
       });
     }
-    await rpc(client, "merch_expire");
     let order = await getOrder(client, body.id, body.token);
+    if (
+      order.status === "reserved" &&
+      Date.parse(order.expires_at) <= Date.now()
+    ) {
+      await rpc(client, "merch_expire");
+      order = await getOrder(client, body.id, body.token);
+    }
     if (action === "resume") {
+      const settings = await rpc(client, "merch_catalog");
       if (
-        !checkoutEnabled(env) ||
+        !settings.enabled ||
+        !canCheckout() ||
+        !serviceablePin(order.customer?.pin) ||
         order.status !== "reserved" ||
+        !Number.isSafeInteger(order.total) ||
+        order.total < 100 ||
         !order.razorpay_order_id ||
         order.razorpay_order_id.startsWith("creating:")
       )
@@ -359,15 +596,34 @@ export default async function handler(req, res) {
         order,
         await razor(`payments/${body.razorpay_payment_id}`),
       );
-      await notify(client);
+      sendInBackground(client, order.id);
     }
     return res.status(200).json({
       number: `BAG-${order.number}`,
       status: order.status,
       fulfilment: order.fulfilment,
       tracking: order.tracking,
+      trackingUrl: order.tracking_url ?? null,
+      courier: order.courier,
+      total: order.total,
     });
   } catch (error) {
+    if (error.message === "invalid_promo")
+      return res.status(400).json({
+        error: "This promo is unavailable or the bag does not qualify.",
+      });
+    if (error.message === "rate_limited")
+      return res
+        .status(429)
+        .json({ error: "Too many checkout attempts. Try again later." });
+    if (
+      ["out_of_stock", "unavailable", "store_disabled"].includes(error.message)
+    )
+      return res.status(409).json({
+        error: "Availability changed. Refresh the bag before retrying.",
+      });
+    if (error.message === "body_too_large")
+      return res.status(413).json({ error: "Request too large" });
     if (error.message === "invalid_reference")
       return res.status(404).json({
         error:

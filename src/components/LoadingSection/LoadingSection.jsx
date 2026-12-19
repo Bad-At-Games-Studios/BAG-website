@@ -21,6 +21,8 @@ const LoadingSection = () => {
   }, [navigation.state]);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const readyDeadline = performance.now() + 3000;
     const html = document.documentElement;
     const body = document.body;
     const scrollY = window.scrollY;
@@ -111,7 +113,7 @@ const LoadingSection = () => {
             const browserReady = pageLoadedRef.current;
             const routerReady = navigationStateRef.current === "idle";
 
-            if (!browserReady || !routerReady) {
+            if ((!browserReady || !routerReady) && performance.now() < readyDeadline) {
               rafId = requestAnimationFrame(waitForEverything);
               return;
             }
@@ -173,7 +175,7 @@ const LoadingSection = () => {
   }, []);
 
   return (
-    <section ref={sectionRef} className="loading-section">
+    <section ref={sectionRef} className="loading-section" aria-hidden="true">
       <h1>{loadingCount}%</h1>
     </section>
   );

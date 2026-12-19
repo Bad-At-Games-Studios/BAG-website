@@ -1,0 +1,175 @@
+.merchAdmin {
+  min-height: 100vh;
+  max-width: 1320px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 54px);
+  color: #161616;
+  background: #f5f3ee;
+}
+body:has(.merchAdmin) {
+  background: #f5f3ee;
+}
+html:has(.merchAdmin),
+body:has(.merchAdmin) {
+  overflow-x: clip;
+}
+.merchAdmin header,
+.merchAdmin nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.merchAdmin header {
+  margin-bottom: 24px;
+}
+.merchAdmin h1 {
+  font:
+    400 clamp(38px, 6vw, 76px)/1.04 Anton,
+    sans-serif;
+  text-transform: uppercase;
+  margin: 10px 0;
+}
+.merchAdmin h3 {
+  font-size: 18px;
+}
+.merchAdmin p {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.merchAdmin a {
+  text-decoration: underline;
+}
+.merchAdmin ul {
+  list-style: disc inside;
+  padding: 8px 0;
+}
+.merchAdmin nav {
+  justify-content: flex-start;
+  padding-bottom: 16px;
+}
+.merchAdmin button {
+  color: #fff;
+  background: #171717;
+  min-height: 44px;
+  padding: 10px 14px;
+  font-weight: 600;
+}
+.merchAdmin nav button {
+  color: #171717;
+  background: #e7e3da;
+}
+.merchAdmin nav button[aria-pressed="true"] {
+  color: #fff;
+  background: #b91d19;
+}
+.merchAdmin button:disabled {
+  opacity: 0.55;
+}
+.merchAdmin .adminPanel {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+}
+.merchAdmin legend {
+  font-weight: 750;
+  margin-bottom: 12px;
+}
+.merchAdmin .adminCard {
+  border: 1px solid #d3cec4;
+  background: #fff;
+  margin-bottom: 12px;
+  padding: 16px;
+}
+.merchAdmin .adminFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+  gap: 12px;
+  align-items: end;
+  margin: 12px 0;
+}
+.merchAdmin .adminLogin {
+  max-width: 410px;
+  display: grid;
+  gap: 14px;
+}
+.merchAdmin label {
+  display: grid;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.merchAdmin input:not([type="checkbox"]),
+.merchAdmin select,
+.merchAdmin textarea {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid #aaa49a;
+  background: #fff;
+  padding: 8px;
+  font: inherit;
+  font-size: 16px;
+}
+.merchAdmin .adminCheck {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.merchAdmin summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 5px 0;
+}
+.merchAdmin pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #f3f0e9;
+  padding: 12px;
+}
+.merchAdmin .adminError {
+  background: #fde7e3;
+  color: #760b09;
+  padding: 12px;
+}
+.merchAdmin .adminEnvironment {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #f9e5ac;
+  color: #372501;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.merchAdmin .adminEnvironment[data-environment="production"] {
+  background: #a51714;
+  color: white;
+}
+.merchAdmin .adminFeedback {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.merchAdmin .adminSuccess {
+  padding: 12px;
+  color: #143c23;
+  background: #e1f3e4;
+}
+.merchAdmin .adminInventoryTotal {
+  padding: 12px 16px;
+  background: #eae5db;
+}
+.merchAdmin .adminStockWarning {
+  display: block;
+  color: #8b2415;
+  font-size: 12px;
+}
+.merchAdmin .adminStockSummary {
+  font-size: 13px;
+}
+.merchAdmin :focus-visible {
+  outline: 2px solid #b91d19;
+  outline-offset: 3px;
+}

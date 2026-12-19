@@ -74,7 +74,7 @@ const CountSection = () => {
     animationFrame = requestAnimationFrame(animate);
 
     return () => cancelAnimationFrame(animationFrame);
-  }, [hasStarted]);
+  }, [hasStarted,count?.length]);
 
   return (
     <section className="count-section" ref={sectionRef}>

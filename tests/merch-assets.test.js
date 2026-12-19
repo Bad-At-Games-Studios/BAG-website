@@ -37,6 +37,6 @@ test("the preview catalog retains unconfigured prices and stock", () => {
   }
   assert.equal(
     previewProducts.find((product) => product.id === "cap").status,
-    "sold_out",
+    "coming_soon",
   );
 });

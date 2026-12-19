@@ -7,7 +7,7 @@ const NotfoundSection = () => {
     <section className="notfound-section">
       <h1>404</h1>
       <p>Page not found</p>
-      <Link to={"/"}>Back</Link>
+      <Link to={"/"}>Back to home</Link>
     </section>
   );
 };

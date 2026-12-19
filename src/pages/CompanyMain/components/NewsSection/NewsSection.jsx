@@ -14,15 +14,15 @@ const NewsSection = () => {
       <div className="news-section-top">
         <p className="eyebrow">LATEST</p>
         <div className="title-wrapper">
-          <h1 className="title">From The studio</h1>
+          <h1 className="title">From the studio</h1>
         </div>
       </div>
       <div className="project-section-bottom">
         {data?.slice(0, 4).map((each) => (
-          <NewsCards cardDetail={each} />
+          <NewsCards key={each.id ?? each.title} cardDetail={each} />
         ))}
       </div>
-      {data?.length < 4 && (
+      {data?.length > 0 && (
         <div className="view-all">
           <Link to={"/news"}>
             ALL NEWS<span>↗</span>

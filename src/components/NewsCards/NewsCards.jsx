@@ -5,7 +5,7 @@ const NewsCards = ({ cardDetail }) => {
   return (
     <div className="news-card-cnt" key={cardDetail.id}>
       <div className="image">
-        <img src={cardDetail.newsimage} alt={`news-${cardDetail.created_at}`} />
+        <img src={cardDetail.newsimage} alt="" />
       </div>
       <div className="news-details">
         <div className="type-date">
@@ -19,12 +19,12 @@ const NewsCards = ({ cardDetail }) => {
         <div className="news-links">
           {cardDetail.gamelink && (
             <Link to={cardDetail.gamelink} target="_blank">
-              Game Link
+              Visit the game
             </Link>
           )}
           {cardDetail.newslink && (
             <Link to={cardDetail.newslink} target="_blank">
-              News Article
+              Read the article
             </Link>
           )}
 

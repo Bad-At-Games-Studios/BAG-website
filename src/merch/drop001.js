@@ -23,7 +23,72 @@ const photo = (name, alt, label, position = "50% 50%") => ({
   position,
 });
 
+function campaignPhoto(name, width, height, alt, label) {
+  const src = (size) => "/merch/drop-001/" + name + "-" + size + ".webp";
+  return {
+    id: name,
+    width,
+    height,
+    src: src(960),
+    zoom: src(width),
+    srcSet: [480, 960, width]
+      .map((size) => src(size) + " " + size + "w")
+      .join(", "),
+    alt,
+    label,
+  };
+}
+
 export const dropPhotos = {
+  sunlit: campaignPhoto(
+    "crew-sunlit",
+    1672,
+    941,
+    "Four BAG crew members in a sunlit studio",
+    "Sunlit studio",
+  ),
+  rooftop: campaignPhoto(
+    "crew-rooftop",
+    1672,
+    941,
+    "Four BAG crew members on a rooftop at golden hour",
+    "Golden hour rooftop",
+  ),
+  crew: campaignPhoto(
+    "crew",
+    1672,
+    941,
+    "Four BAG crew members in white studio tees on concrete steps",
+    "Drop 001 crew",
+  ),
+  portrait: campaignPhoto(
+    "portrait",
+    1122,
+    1402,
+    "The BAG crew in white studio tees seated against a concrete wall",
+    "Crew portrait",
+  ),
+  cleanFront: campaignPhoto(
+    "drop-front",
+    1254,
+    1254,
+    "White oversized tee with a small red and black logo on the left chest",
+    "Front",
+  ),
+  cleanBack: campaignPhoto(
+    "drop-back",
+    1254,
+    1254,
+    "White oversized tee with the full vertical BAG mascot and wordmark on the back",
+    "Back",
+  ),
+  cleanCap: campaignPhoto(
+    "drop-cap",
+    1254,
+    1254,
+    "White studio cap with the red and black Bad At Games logo",
+    "Studio cap",
+  ),
   front: photo(
     "tee-front",
     "The real white studio tee laid flat, showing the small red and black chest logo",

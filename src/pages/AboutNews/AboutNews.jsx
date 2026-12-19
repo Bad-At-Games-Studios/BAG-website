@@ -1,4 +1,4 @@
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 
 import { useGetBagNewsByIdQuery } from "../../redux/slices/websiteApiSlice/websiteApiSlice";
 
@@ -6,27 +6,22 @@ import "./AboutNewsStyle.css";
 
 const AboutNews = () => {
   const { id } = useParams();
-  const { data } = useGetBagNewsByIdQuery(id);
+  const { data, isLoading } = useGetBagNewsByIdQuery(id);
 
-  const navigate = useNavigate();
-
-  const handleBackClick = () => {
-    navigate(-1);
-  };
 
   return (
     <section className="brief-news-section">
       <div className="back-cnt">
-        <h2 onClick={handleBackClick}>Back</h2>
+        <h2><Link to="/news">Back to studio news</Link></h2>
       </div>
-      <div className="news-wrapper">
+      {!data ? <p role="status">{isLoading ? "Loading article…" : "This article is unavailable."}</p> : <div className="news-wrapper">
         <div className="type-date">
           <p>{data?.newstype}</p>
           <p>{data?.created_at}</p>
         </div>
         <h1 className="title">{data?.newstitle}</h1>
         <div className="image">
-          <img src={data?.newsimage} alt="news-image" />
+          {data.newsimage && <img src={data.newsimage} alt="" />}
         </div>
         <p className="dec">{data?.newsdec}</p>
         <div className="news-links">
@@ -41,7 +36,7 @@ const AboutNews = () => {
             </Link>
           )}
         </div>
-      </div>
+      </div>}
     </section>
   );
 };

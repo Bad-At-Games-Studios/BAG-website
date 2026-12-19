@@ -35,7 +35,7 @@ const env = {
   MERCH_FROM_EMAIL: "from",
   MERCH_OWNER_EMAIL: "owner",
 };
-test("checkout fails closed; live mode requires all approvals and matching keys", () => {
+test("checkout fails closed; live mode requires approval, matching keys and approved PINs", () => {
   assert.equal(checkoutEnabled({}), false);
   assert.equal(checkoutEnabled(env), true);
   assert.equal(
@@ -49,15 +49,15 @@ test("checkout fails closed; live mode requires all approvals and matching keys"
     RAZORPAY_KEY_ID: "rzp_live_example",
   };
   assert.equal(checkoutEnabled(live), false);
-  assert.equal(
-    checkoutEnabled({
-      ...live,
-      MERCH_PROVIDER_APPROVED: "true",
-      MERCH_LEGAL_APPROVED: "true",
-      MERCH_HOSTING_APPROVED: "true",
-    }),
-    true,
-  );
+  const approved = {
+    ...live,
+    MERCH_PROVIDER_APPROVED: "true",
+    MERCH_LEGAL_APPROVED: "true",
+    MERCH_HOSTING_APPROVED: "true",
+  };
+  assert.equal(checkoutEnabled(approved), false);
+  assert.equal(checkoutEnabled({ ...approved, MERCH_SERVICEABLE_PINS: "all" }), false);
+  assert.equal(checkoutEnabled({ ...approved, MERCH_SERVICEABLE_PINS: "440001, 440002" }), true);
   assert.equal(checkoutEnabled({ ...env, RAZORPAY_MODE: "live" }), false);
 });
 const body = {
@@ -120,4 +120,35 @@ test("late unallocated payment email never falsely confirms fulfilment", () => {
   assert.match(emailText(order, "customer"), /review/);
   assert.doesNotMatch(emailText(order, "customer"), /Order confirmed/);
   assert.match(emailText(order, "owner"), /DO NOT SHIP/);
+});
+
+test("Vercel deployment scope prevents mixing test and live checkout", () => {
+  assert.equal(checkoutEnabled({ ...env, VERCEL_ENV: "production" }), false);
+  assert.equal(checkoutEnabled({ ...env, VERCEL_ENV: "preview" }), true);
+  assert.equal(
+    checkoutEnabled({
+      ...env,
+      VERCEL_ENV: "preview",
+      RAZORPAY_MODE: "live",
+      RAZORPAY_KEY_ID: "rzp_live_example",
+      MERCH_PROVIDER_APPROVED: "true",
+      MERCH_LEGAL_APPROVED: "true",
+      MERCH_HOSTING_APPROVED: "true",
+    }),
+    false,
+  );
+});
+test("shipment and refund notices include their respective references", () => {
+  assert.match(
+    emailText(
+      { number: 1, courier: "Test", tracking: "SHIP-1" },
+      "customer",
+      "shipped",
+    ),
+    /SHIP-1/,
+  );
+  assert.match(
+    emailText({ number: 1, refund_reference: "REF-1" }, "customer", "refunded"),
+    /REF-1/,
+  );
 });

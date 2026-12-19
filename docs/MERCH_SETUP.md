@@ -1,3 +1,5 @@
+**Start with [the Drop 001 checklist](MERCH_LAUNCH.md).** This earlier setup reference includes the SQL scheduler and manual operations. Apply both migrations in order. Use separate staging and production projects.
+
 # Merch store: setup and operations
 
 Status: implemented locally; LIVE PAYMENTS DISABLED. No services were purchased,
@@ -52,7 +54,7 @@ Official references:
 
 1. Sign into the Supabase project already used by this website. Confirm you own
    it and have permission to add tables; make a private backup first. Turn on MFA.
-   Use a separate Free project for payment testing if practical.
+   Use a separate staging project for all payment tests.
 2. In SQL Editor, run supabase/migrations/202612010001_merch.sql ONCE. It is an
    atomic transaction and creates only merch_* objects; no legacy table changes.
 3. In Project Settings / API, obtain the project URL and server service_role key.
@@ -70,8 +72,7 @@ Official references:
    Add future designs as new products and sizes/colours as new variants.
 7. In merch_settings, enter shipping in integer PAISE (zero only if you decide
    shipping is free). Keep enabled=false until test setup is complete.
-8. Replace public/merch-*.svg with real images or update image URLs in the product
-   rows. Replace the supplier measurement placeholder in ShopPage.jsx.
+8. Use the WebP images in public/merch/drop-001. Confirm supplier measurement units before publishing.
 
 Before editing physical stock or prices, disable merch_settings.enabled and
 MERCH_CHECKOUT_ENABLED, wait for active reservations to expire and reconcile
@@ -274,15 +275,6 @@ Implementation-session checks:
     merch_settings.enabled=false immediately. Keep webhooks / jobs running to
     reconcile already-created payments. Never disable verification to stop sales.
 
-## Storefront-only review (default)
+## Storefront review
 
-The default `/merch` page uses `StorePreview.jsx` and local display-only products.
-It makes no store API requests and loads no Razorpay script. No backend accounts,
-migrations, keys, emails or inventory configuration are needed for this review.
-`/shop` remains a compatibility alias; product and draft policy routes are preserved.
-
-Leave `VITE_MERCH_PREVIEW_ONLY` and `MERCH_PREVIEW_ONLY` unset or set to `true`.
-The UI and server independently default to preview mode. Future checkout testing
-requires explicitly setting BOTH to `false`, plus the existing checkout gates.
-Never set those flags merely to review the layout. Prices and stock remain unset;
-illustrations and the preview notice are clearly identified.
+ShopPage.jsx renders all modes. Preview is the default. Keep both preview flags true for local visual reviews.

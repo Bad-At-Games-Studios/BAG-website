@@ -23,7 +23,7 @@ const TeamSection = () => {
       </div>
       <div className="team-section-bottom">
         {filteredData?.map((each) => (
-          <TeamCards teamData={each} />
+          <TeamCards key={each.id ?? each.name} teamData={each} />
         ))}
       </div>
       {data?.length > 4 && (

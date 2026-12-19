@@ -28,8 +28,8 @@ const NotCompatiblePage = lazy(
 );
 
 const SiteMapPage = lazy(() => import("./pages/SiteMapPage/SiteMapPage"));
+const MerchAdmin = lazy(() => import("./pages/Shop/MerchAdmin"));
 const ShopPage = lazy(() => import("./pages/Shop/ShopPage"));
-const MerchPolicy = lazy(() => import("./pages/Shop/MerchPolicy"));
 const ProductDetail = lazy(() => import("./pages/ProductDetail/ProductDetail"));
 
 import Recaptcha from "./auth/Recaptcha";
@@ -97,7 +97,8 @@ const router = createBrowserRouter([
         path: "merch/:slug",
         element: <ProductDetail />,
       },
-      { path: "merch/policies/:policy", element: <MerchPolicy /> },
+      { path: "merch/policies/:policy", element: <ShopPage /> },
+      { path: "admin/merch", element: <MerchAdmin /> },
       { path: "shop", element: <ShopPage /> },
       {
         path: "*",

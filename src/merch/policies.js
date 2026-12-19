@@ -1,23 +1,48 @@
-// Replace brackets and obtain policy/tax review before enabling live checkout.
+export const sellerAddress =
+  "007, Valmiki Apartment, Subhash Nagar, Jaitala Road, Parsodi, Nagpur, Maharashtra, India";
+export const supportEmail = "badatgamesstudio@gmail.com";
+
 export const policies = {
   privacy: [
-    "Privacy Policy",
-    "Seller: [LEGAL SELLER NAME / ADDRESS]. Contact: [SUPPORT EMAIL]. We collect contact details, shipping addresses and order/payment references for order processing and fulfilment. Razorpay handles payment information; we do not receive raw card details. Supabase stores orders; Resend delivers transactional email; delivery details are shared with the courier. Retention: [PERIOD / DELETION PROCESS]. Privacy requests and rights: [PROCESS / RESPONSE TIME]. Confirm provider data locations and website analytics disclosures.",
+    "Merch privacy policy",
+    [
+      ["Order information", "We use your name, email, phone number and delivery address to process your order, arrange delivery and help with returns or support."],
+      ["Service providers", "Razorpay processes payments. We store order details and payment references in Supabase, and use Resend to send order emails. We share the information needed for delivery with the courier."],
+      ["Questions about your information", "Email the studio for questions or requests about your information. Include your order reference if you have one."],
+    ],
   ],
   terms: [
-    "Terms and Conditions",
-    "Seller: [LEGAL SELLER NAME], trading as Bad At Games. Address: [ADDRESS]. Contact: [EMAIL / PHONE]. Prices and shipping charges appear before payment. Orders require verified captured payment and stock allocation. Late payments without stock require review and refund handling. Specify [ELIGIBILITY], [CANCELLATION RULES], [APPLICABLE LAW / DISPUTES]. Tax treatment: [CONFIRM WITH QUALIFIED ADVISER]. This draft asserts no GST registration or GST inclusion.",
+    "Merch terms and conditions",
+    [
+      ["Seller", `Bad At Games is operated by an individual proprietor at ${sellerAddress}.`],
+      ["Orders and payment", "Prices are in Indian rupees. Orders are prepaid through Razorpay. Cash on delivery is unavailable. Bad At Games is not registered for GST and does not charge it separately."],
+      ["Availability", "Review your items, discounts and shipping before paying. Order confirmation requires verified payment and stock allocation. Stock is reserved for 15 minutes during checkout. Payments completed after that window may need a stock review."],
+      ["Delivery, cancellations and returns", "The shipping and returns policies explain dispatch, cancellations, exchanges and refunds. Your rights under applicable consumer law continue to apply."],
+    ],
   ],
   shipping: [
-    "Shipping Policy",
-    "Delivery region: India, subject to [SERVICEABLE PIN CODES]. Processing: [BUSINESS DAYS]. Delivery estimate: [BUSINESS DAYS]. Shipping charge: [RATE / POLICY]. We pack and ship manually, using Delhivery where serviceable. Tracking is recorded after dispatch. Delays / lost parcels: [PROCESS]. Address correction: [PROCESS].",
+    "Shipping and delivery",
+    [
+      ["Coverage and shipping fee", "We ship within India where the courier can deliver and tax rules permit. Shipping is ₹149 per order before any applicable promotion. Orders are prepaid. Check your delivery PIN code and address before paying."],
+      ["Dispatch and tracking", "We dispatch orders within 3–5 business days. This is the time to ship, and delivery time depends on the courier and destination. We email the carrier, tracking number and tracking link (when available) after dispatch."],
+      ["Lost shipments", "Contact us with your order reference if a shipment appears lost. We investigate with the courier and arrange a replacement or refund where appropriate."],
+    ],
   ],
   refunds: [
-    "Return / Refund Policy",
-    "Return address: [ADDRESS]. Return window: [DAYS / ELIGIBILITY]. Size exchanges: [POLICY]. Damaged / wrong items: [PROCESS]. Cancellation cutoff: [DETAILS]. Return shipping cost: [RESPONSIBILITY]. Refund processing: [TIME]. Refunds are manually processed through Razorpay and recorded against the order; cancelling an order alone does not refund it.",
+    "Cancellations, returns and refunds",
+    [
+      ["Cancel before dispatch", "You can request cancellation before dispatch by emailing us with your order reference."],
+      ["Damaged or incorrect products", "Report damaged or incorrect items within 7 days of delivery. Include your order reference and photos if available. Contact us before sending anything back. Bad At Games covers return shipping for seller errors."],
+      ["Exchanges and change of mind", "Size exchanges depend on stock availability. Change-of-mind returns are not accepted, subject to applicable consumer law."],
+      ["Refunds", "We initiate approved refunds within 5–7 business days and email confirmation. The time for a refund to appear depends on your payment provider."],
+    ],
   ],
   contact: [
-    "Contact / Support",
-    "Legal seller: [NAME]. Support: [EMAIL / PHONE]. Postal and return address: [ADDRESS]. Support hours / response time: [DETAILS]. Include your order number; never send card details or payment credentials.",
+    "Customer support",
+    [
+      ["Order enquiries", "Include your BAG order number and a short description of the issue. Keep card details, payment credentials and one-time passwords private."],
+      ["Payment interrupted", "If you were debited, check the payment status in your bag before retrying. Keep your payment reference for support."],
+      ["Business address", sellerAddress],
+    ],
   ],
 };

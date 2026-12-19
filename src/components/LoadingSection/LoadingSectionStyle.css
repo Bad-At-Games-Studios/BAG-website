@@ -41,3 +41,7 @@
 
 @media (max-width: 340px) {
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-section { display: none; }
+}

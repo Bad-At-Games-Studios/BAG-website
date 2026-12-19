@@ -1,0 +1,10 @@
+.siteInformation {
+  max-width: 900px;
+  min-height: 60vh;
+  margin: 0 auto;
+  padding: clamp(105px, 13vw, 160px) 6% 64px;
+}
+.siteInformation h1 { font-size: clamp(36px, 7vw, 76px); line-height: 1.05; margin-bottom: 28px; }
+.siteInformation h2 { font-size: 20px; margin-top: 22px; }
+.siteInformation p { margin: 8px 0 16px; overflow-wrap: anywhere; }
+.siteInformation a { text-decoration: underline; }
