@@ -809,7 +809,7 @@ export default function ShopPage() {
                 ? "Checkout"
                 : "Your bag"}
           </h1>
-          {pending && (
+          {pending && (!cart.length || (pending.snapshot && !paid)) && (
             <div
               className={paid ? "receipt receiptConfirmed" : "receipt"}
               role="status"
