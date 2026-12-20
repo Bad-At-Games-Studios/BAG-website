@@ -111,6 +111,9 @@ const router = createBrowserRouter([
 function App() {
   const site = (
     <>
+      {import.meta.env.VITE_DEPLOY_TARGET === "netlify" && (
+        <style>{`@media (max-width: 767px) { .grecaptcha-badge { bottom: 64px !important; } }`}</style>
+      )}
       {import.meta.env.VITE_DEPLOY_TARGET !== "netlify" && (
         <>
           <Analytics />
