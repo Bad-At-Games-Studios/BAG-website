@@ -4,6 +4,7 @@ import { createHmac } from "node:crypto";
 import {
   validSignature,
   checkoutEnabled,
+  checkoutReadiness,
   validateOrder,
   paymentMatches,
   emailText,
@@ -49,6 +50,8 @@ test("checkout fails closed; live mode requires approval, matching keys and appr
     RAZORPAY_KEY_ID: "rzp_live_example",
   };
   assert.equal(checkoutEnabled(live), false);
+  assert.equal(checkoutReadiness(live).configured, true);
+  assert.equal(checkoutReadiness(live).approvalsRecorded, false);
   const approved = {
     ...live,
     MERCH_PROVIDER_APPROVED: "true",

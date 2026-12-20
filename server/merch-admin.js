@@ -1,5 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import { validateShipping } from "../src/merch/customer.js";
+import { checkoutEnabled, checkoutReadiness } from "./merch-core.js";
 import { grantPilot } from "./merch-pilot.js";
 
 const codePattern = /^[A-Z0-9-]{3,24}$/;
@@ -161,7 +162,7 @@ export async function handleMerchAdmin(
 
   if (req.method === "POST") {
     if (input?.kind === "pilot") {
-      return grantPilot(res, env)
+      return checkoutEnabled(env) && grantPilot(res, env)
         ? res.status(200).json({ ok: true })
         : res.status(409).json({ error: "Operator checkout is unavailable here." });
     }
@@ -275,6 +276,7 @@ export async function handleMerchAdmin(
   return res.status(200).json({
     environment,
     pilotOnly: env.MERCH_PILOT_ONLY === "true",
+    checkout: { ...checkoutReadiness(env), ready: checkoutEnabled(env) },
     products,
     variants,
     settings,

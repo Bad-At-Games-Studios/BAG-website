@@ -645,7 +645,7 @@ export default function MerchAdmin() {
             </strong>
           )}
         </div>
-        {data?.pilotOnly && <button type="button" disabled={busy} onClick={async () => {
+        {data?.pilotOnly && <button type="button" disabled={busy || !data.checkout?.ready || !data.settings.enabled} onClick={async () => {
           setError(""); setNotice("");
           try {
             await adminRequest(token, {kind:"pilot"});
@@ -767,6 +767,22 @@ export default function MerchAdmin() {
                 <h3>New promotion</h3>
                 <PromoForm save={save} />
               </>
+            )}
+            {page === "Store settings" && data.checkout && (
+              <section className="adminCard" aria-label="Checkout readiness">
+                <h3>Checkout readiness</h3>
+                <ul>
+                  <li>Technical configuration {data.checkout.configured ? "present" : "incomplete"}</li>
+                  <li>Deployment checkout {data.checkout.deploymentEnabled ? "enabled" : "disabled"}</li>
+                  {data.environment === "production" && (
+                    <>
+                      <li>Owner approvals {data.checkout.approvalsRecorded ? "recorded" : "pending"}</li>
+                      <li>Delivery PIN allowlist {data.checkout.deliveryPinsConfigured ? "configured" : "pending"}</li>
+                    </>
+                  )}
+                  <li>Store switch {data.settings.enabled ? "on" : "off"}</li>
+                </ul>
+              </section>
             )}
             {page === "Store settings" && (
               <form

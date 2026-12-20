@@ -11,13 +11,11 @@ export function validSignature(payload, signature, secret) {
     ),
   );
 }
-export function checkoutEnabled(env) {
+export function checkoutReadiness(env) {
   const mode = env.RAZORPAY_MODE;
   const prefix =
     mode === "test" ? "rzp_test_" : mode === "live" ? "rzp_live_" : null;
-  return Boolean(
-    env.MERCH_PREVIEW_ONLY === "false" &&
-    env.MERCH_CHECKOUT_ENABLED === "true" &&
+  const configured = Boolean(
     (!env.VERCEL_ENV ||
       (env.VERCEL_ENV === "production" ? mode === "live" : mode === "test")) &&
     prefix &&
@@ -31,18 +29,25 @@ export function checkoutEnabled(env) {
     env.CRON_SECRET &&
     env.RESEND_API_KEY &&
     env.MERCH_FROM_EMAIL &&
-    env.MERCH_OWNER_EMAIL &&
-    (mode === "test" ||
-      (/^[1-9]\d{5}(?:\s*,\s*[1-9]\d{5})*$/.test(
-        env.MERCH_SERVICEABLE_PINS?.trim() ?? "",
-      ) &&
-      [
-        "MERCH_PROVIDER_APPROVED",
-        "MERCH_LEGAL_APPROVED",
-        "MERCH_HOSTING_APPROVED",
-      ].every((key) => env[key] === "true"))),
+    env.MERCH_OWNER_EMAIL
   );
+  const deploymentEnabled =
+    env.MERCH_PREVIEW_ONLY === "false" && env.MERCH_CHECKOUT_ENABLED === "true";
+  const approvalsRecorded = mode === "test" || [
+    "MERCH_PROVIDER_APPROVED",
+    "MERCH_LEGAL_APPROVED",
+    "MERCH_HOSTING_APPROVED",
+  ].every((key) => env[key] === "true");
+  const deliveryPinsConfigured = mode === "test" ||
+    /^[1-9]\d{5}(?:\s*,\s*[1-9]\d{5})*$/.test(env.MERCH_SERVICEABLE_PINS?.trim() ?? "");
+  return { configured, deploymentEnabled, approvalsRecorded, deliveryPinsConfigured };
 }
+
+export function checkoutEnabled(env) {
+  const { configured, deploymentEnabled, approvalsRecorded, deliveryPinsConfigured } = checkoutReadiness(env);
+  return configured && deploymentEnabled && approvalsRecorded && deliveryPinsConfigured;
+}
+
 export function validateOrder(body) {
   if (
     !/^[a-f0-9-]{36}$/i.test(body.id || "") ||
