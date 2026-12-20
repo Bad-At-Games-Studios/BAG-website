@@ -49,6 +49,9 @@ function validChange({ kind, target, revision, data }) {
         (data.sale === null || integer(data.sale, 100, data.price - 1)) &&
         (data.expectedStock === null || integer(data.expectedStock, 0, 100000))
       );
+    case "delivery_pins":
+      return target === "store" && revision !== null && Array.isArray(data.pins) &&
+        data.pins.every((pin) => typeof pin === "string" && /^[1-9][0-9]{5}$/.test(pin));
     case "settings":
       return (
         typeof data.enabled === "boolean" && integer(data.shipping, 0, 1000000)
@@ -162,12 +165,30 @@ export async function handleMerchAdmin(
 
   if (req.method === "POST") {
     if (input?.kind === "pilot") {
+      if (env.RAZORPAY_MODE === "live") {
+        const { data, error } = await db.from("merch_settings").select("enabled,serviceable_pins").single();
+        if (error || !data?.enabled || !data.serviceable_pins?.length)
+          return res.status(409).json({ error: "Set delivery PINs and turn on the store switch first." });
+      }
       return checkoutEnabled(env) && grantPilot(res, env)
         ? res.status(200).json({ ok: true })
         : res.status(409).json({ error: "Operator checkout is unavailable here." });
     }
     if (!input || !validChange(input))
       return res.status(400).json({ error: "Check the values and try again." });
+    if (input.kind === "delivery_pins") {
+      if (env.RAZORPAY_MODE !== "live")
+        return res.status(400).json({ error: "Delivery PIN management is available in production." });
+      const result = await db.rpc("merch_set_delivery_pins", {
+        p_actor: user.id,
+        p_revision: input.revision,
+        p_pins: input.data.pins,
+      });
+      if (result.error?.message === "admin_conflict")
+        return res.status(409).json({ error: "Store settings changed. Refresh and try again." });
+      if (result.error) throw Error("admin_update_failed");
+      return res.status(200).json({ ok: true });
+    }
     if (input.kind === "shipping") {
       let shipping;
       try {
@@ -175,15 +196,14 @@ export async function handleMerchAdmin(
       } catch (error) {
         return res.status(400).json({ error: error.message });
       }
-      const pins = env.MERCH_SERVICEABLE_PINS?.trim();
-      if (pins && !pins.split(",").some((pin) => pin.trim() === shipping.pin))
-        return res.status(400).json({ error: "Delivery is unavailable for this PIN code." });
       const result = await db.rpc("merch_correct_shipping", {
         p_actor: user.id,
         p_order: input.target,
         p_revision: input.revision,
         p_shipping: shipping,
       });
+      if (result.error?.message === "delivery_unavailable")
+        return res.status(400).json({ error: "Delivery is unavailable for this PIN code." });
       if (result.error?.message === "shipping_conflict")
         return res.status(409).json({ error: "This order changed or can no longer be edited. Refresh and check its status." });
       if (result.error) throw Error("admin_update_failed");
@@ -251,7 +271,7 @@ export async function handleMerchAdmin(
       .from("merch_variants")
       .select("id,product_id,size,colour,stock,price,sale_price,revision")
       .order("id"),
-    db.from("merch_settings").select("enabled,shipping,revision").single(),
+    db.from("merch_settings").select(env.RAZORPAY_MODE === "live" ? "enabled,shipping,revision,serviceable_pins" : "enabled,shipping,revision").single(),
     db
       .from("merch_promos")
       .select("code,kind,value,minimum,expires_at,maximum,active,revision")
@@ -276,7 +296,7 @@ export async function handleMerchAdmin(
   return res.status(200).json({
     environment,
     pilotOnly: env.MERCH_PILOT_ONLY === "true",
-    checkout: { ...checkoutReadiness(env), ready: checkoutEnabled(env) },
+    checkout: { ...checkoutReadiness(env), ready: checkoutEnabled(env) && (env.RAZORPAY_MODE !== "live" || !!settings.serviceable_pins?.length) },
     products,
     variants,
     settings,

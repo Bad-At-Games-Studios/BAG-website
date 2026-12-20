@@ -571,6 +571,7 @@ export default function MerchAdmin() {
           product: "Product saved.",
           variant: "Stock and prices saved.",
           settings: "Store settings saved.",
+          delivery_pins: "Delivery PINs saved.",
           promo: "Promo code saved.",
           fulfilment: "Fulfilment saved.",
           shipping: "Shipping details saved.",
@@ -775,14 +776,24 @@ export default function MerchAdmin() {
                   <li>Technical configuration {data.checkout.configured ? "present" : "incomplete"}</li>
                   <li>Deployment checkout {data.checkout.deploymentEnabled ? "enabled" : "disabled"}</li>
                   {data.environment === "production" && (
-                    <>
-                      <li>Owner approvals {data.checkout.approvalsRecorded ? "recorded" : "pending"}</li>
-                      <li>Delivery PIN allowlist {data.checkout.deliveryPinsConfigured ? "configured" : "pending"}</li>
-                    </>
+                    <li>Delivery PIN allowlist {data.settings.serviceable_pins?.length ? "configured" : "empty"}</li>
                   )}
                   <li>Store switch {data.settings.enabled ? "on" : "off"}</li>
                 </ul>
               </section>
+            )}
+            {page === "Store settings" && Array.isArray(data.settings.serviceable_pins) && (
+              <form className="adminCard adminFields" onSubmit={(event) => {
+                const pins = String(fields(event).get("pins") ?? "").split(/[\s,]+/).filter(Boolean);
+                save("delivery_pins", "store", data.settings.revision, { pins }, pins.length ? null : "Clear the allowlist? New live checkout will be blocked.");
+              }}>
+                <label>
+                  Serviceable delivery PINs
+                  <textarea name="pins" rows={4} defaultValue={data.settings.serviceable_pins.join("\n")} />
+                </label>
+                <p>Enter six-digit PINs separated by commas or new lines. An empty list blocks live checkout.</p>
+                <button>Save delivery PINs</button>
+              </form>
             )}
             {page === "Store settings" && (
               <form

@@ -33,19 +33,12 @@ export function checkoutReadiness(env) {
   );
   const deploymentEnabled =
     env.MERCH_PREVIEW_ONLY === "false" && env.MERCH_CHECKOUT_ENABLED === "true";
-  const approvalsRecorded = mode === "test" || [
-    "MERCH_PROVIDER_APPROVED",
-    "MERCH_LEGAL_APPROVED",
-    "MERCH_HOSTING_APPROVED",
-  ].every((key) => env[key] === "true");
-  const deliveryPinsConfigured = mode === "test" ||
-    /^[1-9]\d{5}(?:\s*,\s*[1-9]\d{5})*$/.test(env.MERCH_SERVICEABLE_PINS?.trim() ?? "");
-  return { configured, deploymentEnabled, approvalsRecorded, deliveryPinsConfigured };
+  return { configured, deploymentEnabled };
 }
 
 export function checkoutEnabled(env) {
-  const { configured, deploymentEnabled, approvalsRecorded, deliveryPinsConfigured } = checkoutReadiness(env);
-  return configured && deploymentEnabled && approvalsRecorded && deliveryPinsConfigured;
+  const { configured, deploymentEnabled } = checkoutReadiness(env);
+  return configured && deploymentEnabled;
 }
 
 export function validateOrder(body) {

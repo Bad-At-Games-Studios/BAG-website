@@ -14,9 +14,10 @@ import {
   emailText,
 } from "./merch-core.js";
 const env = process.env;
-function serviceablePin(pin) {
-  const pins = env.MERCH_SERVICEABLE_PINS?.trim();
-  return !pins || pins.split(",").some((value) => value.trim() === pin);
+async function liveDeliverySettings(client) {
+  const { data, error } = await client.from("merch_settings").select("enabled,serviceable_pins").single();
+  if (error || !Array.isArray(data?.serviceable_pins)) throw new Error("database_error");
+  return data;
 }
 function logWebhook(result, details = {}) {
   console.info(
@@ -44,6 +45,7 @@ async function rpc(client, name, args = {}) {
       "unavailable",
       "store_disabled",
       "invalid_promo",
+      "delivery_unavailable",
     ].includes(error.message)
   )
     throw new Error(error.message);
@@ -307,12 +309,17 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
         return res
           .status(200)
           .json({ products: previewProducts, enabled: false, shipping: null });
-      const catalog = await rpc(db(), "merch_catalog");
+      const client = db();
+      const catalog = await rpc(client, "merch_catalog");
       catalog.products = catalog.products.filter(
         (product) => product.status !== "hidden",
       );
 
       catalog.enabled = catalog.enabled && canCheckout();
+      if (catalog.enabled && env.RAZORPAY_MODE === "live") {
+        const delivery = await liveDeliverySettings(client);
+        catalog.enabled = delivery.enabled && delivery.serviceable_pins.length > 0;
+      }
       catalog.testMode = env.RAZORPAY_MODE === "test";
       return res.status(200).json(catalog);
     }
@@ -445,6 +452,11 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
           .status(400)
           .json({ error: "Check your promo code and bag quantities." });
       }
+      if (env.RAZORPAY_MODE === "live") {
+        const delivery = await liveDeliverySettings(client);
+        if (!delivery.enabled || !delivery.serviceable_pins.length)
+          return res.status(503).json({ error: "Checkout is not enabled." });
+      }
       const quote = await rpc(client, "merch_quote", {
         p_items: items,
         p_code: code,
@@ -467,10 +479,6 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
       } catch (error) {
         return res.status(400).json({ error: error.message });
       }
-      if (!serviceablePin(clean.customer.pin))
-        return res
-          .status(400)
-          .json({ error: "Delivery is unavailable for this PIN code." });
       if (clean.items.some((item) => !/^(tee|cap)-/.test(item.variant)))
         return res.status(400).json({ error: "Product unavailable" });
       const ip =
@@ -479,11 +487,12 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
         req.headers["x-forwarded-for"] ||
         req.socket?.remoteAddress ||
         "unknown";
+      const live = env.RAZORPAY_MODE === "live";
       const order = await rpc(
         client,
-        code ? "merch_reserve_discount" : "merch_reserve",
+        live ? "merch_reserve_live" : code ? "merch_reserve_discount" : "merch_reserve",
         {
-          ...(code && { p_code: code }),
+          ...((live || code) && { p_code: code }),
           p_id: body.id,
           p_token: hash(body.token),
           p_hash: hash(JSON.stringify(code ? { ...clean, code } : clean)),
@@ -556,11 +565,12 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
       order = await getOrder(client, body.id, body.token);
     }
     if (action === "resume") {
-      const settings = await rpc(client, "merch_catalog");
+      const live = env.RAZORPAY_MODE === "live";
+      const settings = live ? await liveDeliverySettings(client) : await rpc(client, "merch_catalog");
       if (
         !settings.enabled ||
         !canCheckout() ||
-        !serviceablePin(order.customer?.pin) ||
+        (live && !settings.serviceable_pins.includes(order.customer?.pin)) ||
         order.status !== "reserved" ||
         !Number.isSafeInteger(order.total) ||
         order.total < 100 ||
@@ -606,6 +616,8 @@ export default async function handler(req, res, { defer, clientIp } = {}) {
       total: order.total,
     });
   } catch (error) {
+    if (error.message === "delivery_unavailable")
+      return res.status(400).json({ error: "Delivery is unavailable for this PIN code." });
     if (error.message === "invalid_promo")
       return res.status(400).json({
         error: "This promo is unavailable or the bag does not qualify.",

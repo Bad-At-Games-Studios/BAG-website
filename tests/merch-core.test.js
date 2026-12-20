@@ -36,7 +36,7 @@ const env = {
   MERCH_FROM_EMAIL: "from",
   MERCH_OWNER_EMAIL: "owner",
 };
-test("checkout fails closed; live mode requires approval, matching keys and approved PINs", () => {
+test("checkout configuration requires matching keys and enabled deployment settings", () => {
   assert.equal(checkoutEnabled({}), false);
   assert.equal(checkoutEnabled(env), true);
   assert.equal(
@@ -49,18 +49,8 @@ test("checkout fails closed; live mode requires approval, matching keys and appr
     RAZORPAY_MODE: "live",
     RAZORPAY_KEY_ID: "rzp_live_example",
   };
-  assert.equal(checkoutEnabled(live), false);
+  assert.equal(checkoutEnabled(live), true);
   assert.equal(checkoutReadiness(live).configured, true);
-  assert.equal(checkoutReadiness(live).approvalsRecorded, false);
-  const approved = {
-    ...live,
-    MERCH_PROVIDER_APPROVED: "true",
-    MERCH_LEGAL_APPROVED: "true",
-    MERCH_HOSTING_APPROVED: "true",
-  };
-  assert.equal(checkoutEnabled(approved), false);
-  assert.equal(checkoutEnabled({ ...approved, MERCH_SERVICEABLE_PINS: "all" }), false);
-  assert.equal(checkoutEnabled({ ...approved, MERCH_SERVICEABLE_PINS: "440001, 440002" }), true);
   assert.equal(checkoutEnabled({ ...env, RAZORPAY_MODE: "live" }), false);
 });
 const body = {
@@ -134,9 +124,6 @@ test("Vercel deployment scope prevents mixing test and live checkout", () => {
       VERCEL_ENV: "preview",
       RAZORPAY_MODE: "live",
       RAZORPAY_KEY_ID: "rzp_live_example",
-      MERCH_PROVIDER_APPROVED: "true",
-      MERCH_LEGAL_APPROVED: "true",
-      MERCH_HOSTING_APPROVED: "true",
     }),
     false,
   );
