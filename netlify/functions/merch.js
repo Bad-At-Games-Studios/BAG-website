@@ -3,6 +3,8 @@ import handleMerch from "../../server/merch-http.js";
 export const config = { path: ["/api", "/api/*"] };
 
 const stagingUrl = "https://spzvqoauovxkjmtpqklh.supabase.co";
+const productionUrl = "https://txmyluhhiwphbkijshko.supabase.co";
+const productionOrigin = "https://www.badatgames.net";
 
 function canUseStaging(env) {
   return (
@@ -22,8 +24,20 @@ export default async function merch(request, context) {
   if (url.pathname !== "/api/merch")
     return Response.json({ error: "Not found." }, { status: 404, headers });
 
-  if (!canUseStaging(process.env))
+  const env = process.env;
+  const target = env.MERCH_NETLIFY_TARGET ?? "staging";
+  if (target === "production") {
+    if (url.origin !== productionOrigin || context.deploy?.context !== "production" || context.deploy?.published !== true)
+      return Response.json({ error: "Merch is available on the production domain only." }, { status: 403, headers });
+
+    if (env.STORE_ORIGIN !== productionOrigin ||
+        env.SUPABASE_URL?.replace(/\/$/, "") !== productionUrl ||
+        env.RAZORPAY_MODE !== "live" ||
+        !env.RAZORPAY_KEY_ID?.startsWith("rzp_live_"))
+      return Response.json({ error: "Merch production is misconfigured." }, { status: 503, headers });
+  } else if (target !== "staging" || !canUseStaging(env)) {
     return Response.json({ error: "Merch staging is misconfigured." }, { status: 503, headers });
+  }
 
   const req = {
     url: request.url,
