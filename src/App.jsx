@@ -111,8 +111,12 @@ const router = createBrowserRouter([
 function App() {
   const site = (
     <>
-      <Analytics />
-      <SpeedInsights />
+      {import.meta.env.VITE_DEPLOY_TARGET !== "netlify" && (
+        <>
+          <Analytics />
+          <SpeedInsights />
+        </>
+      )}
       <RouterProvider router={router} />
     </>
   );
