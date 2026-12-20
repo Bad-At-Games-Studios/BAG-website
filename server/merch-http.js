@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { pilotAllowed } from "./merch-pilot.js";
-import { emailHtml } from "./merch-email.js";
+import { emailHtml, polishedEmail } from "./merch-email.js";
 import { handleMerchAdmin, normalizePromo } from "./merch-admin.js";
 import { previewProducts } from "../src/merch/catalog.js";
 import {
@@ -201,6 +201,20 @@ async function claimOrderEmails(client, orderId, event) {
   );
   return claims.filter(Boolean);
 }
+function legacyEmail(order, job) {
+  const copy = emailText(order, job.audience, job.event, job.template_version);
+  return {
+    subject:
+      job.event && job.event !== "capture"
+        ? `BAG-${order.number} · ${job.event}`
+        : `Bad At Games — BAG-${order.number}${order.status === "paid_review" ? " — review required" : ""}`,
+    text: copy,
+    ...(job.template_version >= 1 && {
+      html: emailHtml(copy, job.event === "shipped" ? job.payload.tracking_url : undefined),
+    }),
+  };
+}
+
 async function notify(client, orderId, event = "capture") {
   if (!env.RESEND_API_KEY || !env.MERCH_FROM_EMAIL || !env.MERCH_OWNER_EMAIL)
     return;
@@ -212,7 +226,9 @@ async function notify(client, orderId, event = "capture") {
       try {
         // Immutable capture snapshot keeps retry payloads stable even after fulfilment edits.
         const order = job.payload;
-        const copy = emailText(order, job.audience, job.event, job.template_version);
+        const content = job.template_version === 3
+          ? polishedEmail(order, job.audience, job.event)
+          : legacyEmail(order, job);
         const response = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
@@ -228,14 +244,7 @@ async function notify(client, orderId, event = "capture") {
                 ? env.MERCH_OWNER_EMAIL
                 : order.customer.email,
             ],
-            subject:
-              job.event && job.event !== "capture"
-                ? `BAG-${order.number} · ${job.event}`
-                : `Bad At Games — BAG-${order.number}${order.status === "paid_review" ? " — review required" : ""}`,
-            text: copy,
-            ...(job.template_version >= 1 && {
-              html: emailHtml(copy, job.event === "shipped" ? job.payload.tracking_url : undefined),
-            }),
+            ...content,
           }),
           signal: AbortSignal.timeout(6000),
         });

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { previewShipping, previewProducts, money, sortTeeVariants } from "../../merch/catalog";
 import { validateCustomer } from "../../merch/customer";
 import { policies } from "../../merch/policies";
+import { MerchHead, PolicyPage, OrderReceipt } from "./MerchPresentation";
 import "./merch.css";
 import logo from "../../assets/images/logo-head.png";
 import { dropPhotos as photos } from "../../merch/drop001";
@@ -99,6 +100,8 @@ function Product({ product, add, enabled, shipping }) {
     (product.id === "cap" ? product.variants[0] : undefined);
   const zoom = useRef();
   const index = gallery.indexOf(current);
+  const swipeStart = useRef(null);
+  const swipedGallery = useRef(false);
   function stepPhoto(delta) {
     select(gallery[(index + delta + gallery.length) % gallery.length]);
   }
@@ -110,10 +113,29 @@ function Product({ product, add, enabled, shipping }) {
         <button
           className="focusPhoto"
           aria-label="Zoom photograph"
-          onClick={() => zoom.current.showModal()}
+          onClick={(event) => {
+            if (!swipedGallery.current || event.detail === 0) zoom.current.showModal();
+            swipedGallery.current = false;
+          }}
+          onTouchStart={({ touches }) => {
+            swipedGallery.current = false;
+            swipeStart.current = [touches[0].clientX, touches[0].clientY];
+          }}
+          onTouchEnd={({ changedTouches }) => {
+            if (!swipeStart.current) return;
+            const [x, y] = swipeStart.current;
+            const dx = changedTouches[0].clientX - x;
+            const dy = changedTouches[0].clientY - y;
+            swipeStart.current = null;
+            if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+              swipedGallery.current = true;
+              stepPhoto(dx < 0 ? 1 : -1);
+            }
+          }}
+          onTouchCancel={() => { swipeStart.current = null; }}
         >
           <Photo photo={current} eager />
-          <span>Zoom +</span>
+          <span aria-hidden="true">Zoom +</span>
         </button>
         <div className="galleryTools">
           <button
@@ -148,6 +170,7 @@ function Product({ product, add, enabled, shipping }) {
       <div className="copy">
         <Link to="/merch">← Drop 001</Link>
         <h1>{product.name}</h1>
+        <span className="availability" data-state={availability}>{availability}</span>
         <strong className="productPrice">
           {money(variant?.price ?? product.price)}
         </strong>
@@ -180,19 +203,6 @@ function Product({ product, add, enabled, shipping }) {
                 </button>
               ))}
             </fieldset>
-            <details>
-              <summary>Fit and size chart</summary>
-              <p>Oversized fit. Measurements are in inches.</p>
-              <div className="sizeChart">
-                <table aria-label="Studio tee size chart in inches">
-                  <thead><tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th><th scope="col">Shoulder</th><th scope="col">Sleeve opening</th></tr></thead>
-                  <tbody>{teeMeasurements.map(([size, ...values]) => (
-                    <tr key={size}><th scope="row">{size}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>
-                  ))}</tbody>
-                </table>
-              </div>
-              <Link to="/merch/policies/contact">Ask us about sizing</Link>
-            </details>
           </>
         )}
         <div className="buy">
@@ -210,6 +220,21 @@ function Product({ product, add, enabled, shipping }) {
                   : "Add to bag"}
           </button>
         </div>
+        {product.id === "tee" && (
+          <details>
+            <summary>Fit and size chart</summary>
+            <p>Oversized fit. Measurements are in inches.</p>
+            <div className="sizeChart">
+              <table aria-label="Studio tee size chart in inches">
+                <thead><tr><th scope="col">Size</th><th scope="col">Chest</th><th scope="col">Length</th><th scope="col">Shoulder</th><th scope="col">Sleeve opening</th></tr></thead>
+                <tbody>{teeMeasurements.map(([size, ...values]) => (
+                  <tr key={size}><th scope="row">{size}</th>{values.map((value, i) => <td key={i}>{value}</td>)}</tr>
+                ))}</tbody>
+              </table>
+            </div>
+            <Link to="/merch/policies/contact">Ask us about sizing</Link>
+          </details>
+        )}
         <details>
           <summary>Shipping & returns</summary>Prepaid delivery within India.{" "}
           {shipping == null ? "Shipping is shown at checkout." : money(shipping) + " flat shipping."}{" "}
@@ -295,17 +320,10 @@ function CampaignHero() {
             className={index === slide ? "is-active" : undefined}
             aria-hidden={index !== slide}
           >
-            {photo.id === photos.crew.id && (
-              <source
-                media="(max-width: 700px)"
-                srcSet={photos.portrait.srcSet}
-                sizes="max(100vw, 71svh)"
-              />
-            )}
             <img
               src={photo.src}
               srcSet={photo.srcSet}
-              sizes="max(100vw, 157svh)"
+              sizes="(max-width: 760px) 100vw, max(100vw, 157svh)"
               width={photo.width}
               height={photo.height}
               alt={photo.alt}
@@ -329,8 +347,7 @@ function Collection({ products, testMode }) {
       )}
       <section id="collection">
         <header className="collectionHeader">
-          <h2>The collection</h2>
-          <p>Drop 001 · Studio merch</p>
+          <h2>Shop the drop</h2>
         </header>
         {!products.length && <p>No products are listed right now.</p>}
         <div className="split">
@@ -355,10 +372,10 @@ function Collection({ products, testMode }) {
                     )}
                   </strong>
                 </div>
-                <small>
-                  White ·{" "}
-                  {productAvailability(product)}
-                </small>
+                <div className="productMeta">
+                  <span>White</span>
+                  <span className="availability" data-state={productAvailability(product)}>{productAvailability(product)}</span>
+                </div>
               </Link>
             </article>
           ))}
@@ -420,6 +437,7 @@ function loadCheckout() {
 export default function ShopPage() {
   const navigate = useNavigate();
   const { slug } = useParams();
+  const [catalogLoading, setCatalogLoading] = useState(import.meta.env.VITE_MERCH_PREVIEW_ONLY === "false");
   const [catalog, setCatalog] = useState({
     products: previewProducts,
     enabled: false,
@@ -442,9 +460,17 @@ export default function ShopPage() {
       return [];
     }
   });
-  const [message, setMessage] = useState("");
+  const [notice, setNotice] = useState(null);
+  function setMessage(text, tone = "info") {
+    setNotice(text ? { text, tone } : null);
+  }
   const [busy, setBusy] = useState(false);
   const [reviewCustomer, setReviewCustomer] = useState(null);
+  const reviewHeading = useRef(null);
+  const deliveryForm = useRef(null);
+  useEffect(() => {
+    if (reviewCustomer) reviewHeading.current?.focus();
+  }, [reviewCustomer]);
   const [pending, setPending] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("bag-order"));
@@ -463,8 +489,9 @@ export default function ShopPage() {
         }),
       )
       .catch(() =>
-        setMessage("Store preview — checkout is not yet available."),
-      );
+        setMessage("The current collection could not load. Please refresh to try again.", "warning"),
+      )
+      .finally(() => setCatalogLoading(false));
   }, []);
   useEffect(() => {
     try {
@@ -476,7 +503,7 @@ export default function ShopPage() {
   function record(status, order) {
     setResult(status);
     if (["paid", "paid_review", "refunded"].includes(status.status))
-      setMessage("");
+      setNotice(null);
     if (
       ["paid", "paid_review"].includes(status.status) &&
       order.snapshot &&
@@ -508,11 +535,12 @@ export default function ShopPage() {
           ? "Payment verified. Your order is confirmed."
           : status.status === "paid_review"
             ? "Payment received; stock needs review. Contact support with your order number."
-            : "Not confirmed yet. Check again shortly. If debited, do not pay again.",
+            : "Not confirmed yet. Check again shortly. If you were charged, do not pay again.",
+        status.status === "paid" ? "success" : "warning",
       );
     } catch (error) {
       if (error.status === 404) clearMissingOrder();
-      setMessage(error.message);
+      setMessage(error.message, "error");
     }
   }
   useEffect(() => {
@@ -597,7 +625,7 @@ export default function ShopPage() {
       if (quote.code) setPromoQuote({ ...quote, bagKey });
     } catch (error) {
       setPromoQuote(null);
-      setMessage(error.message);
+      setMessage(error.message, "error");
     } finally {
       setQuoting(false);
     }
@@ -633,7 +661,7 @@ export default function ShopPage() {
         setReviewCustomer(validateCustomer(Object.fromEntries(new FormData(event.currentTarget))));
         setMessage("");
       } catch (error) {
-        setMessage(error.message);
+        setMessage(error.message, "error");
       }
       return;
     }
@@ -664,7 +692,7 @@ export default function ShopPage() {
     } catch (error) {
       if ([400, 429].includes(error.status)) clearMissingOrder();
       else if (attempted) setPending(attempted);
-      setMessage(error.message);
+      setMessage(error.message, "error");
     } finally {
       setBusy(false);
     }
@@ -688,19 +716,21 @@ export default function ShopPage() {
           await api("verify", { ...order, ...payment });
           await checkOrder(order);
         } catch (error) {
-          setMessage(`${error.message} Check payment status before retrying.`);
+          setMessage(`${error.message} Check payment status before retrying.`, "warning");
         }
       },
       modal: {
         ondismiss: () =>
           setMessage(
-            "Checkout closed. If debited, check payment status before retrying. Otherwise your reservation expires automatically.",
+            "Checkout closed. If you were charged, check payment status before retrying.",
+            "warning",
           ),
       },
     });
     checkout.on("payment.failed", () =>
       setMessage(
-        "Payment attempt failed. Retry within Razorpay or wait for the reservation to expire.",
+        "Payment failed. Retry in Razorpay or wait for the reservation to expire.",
+          "error",
       ),
     );
     checkout.open();
@@ -712,7 +742,7 @@ export default function ShopPage() {
       await loadCheckout();
       openCheckout(await api("resume", pending), pending);
     } catch (error) {
-      setMessage(error.message);
+      setMessage(error.message, "error");
     } finally {
       setBusy(false);
     }
@@ -740,6 +770,8 @@ export default function ShopPage() {
   }, [landing]);
   return (
     <div className={landing ? "merch merchCampaign" : "merch"}>
+      <MerchHead slug={slug} policy={policy} policyTitle={policyContent?.[0]} product={product} />
+      <a className="merchSkip" href="#merch-main">Skip to content</a>
       <nav data-scrolled={scrolled} aria-label="Merch navigation">
         <Link to="/">
           <img src={logo} alt="Bad At Games home" />
@@ -751,33 +783,23 @@ export default function ShopPage() {
         {products.some((product) => product.id === "cap") && (
           <Link to="/merch/cap">Caps</Link>
         )}
-        <Link to="/merch/bag">
+        <Link to="/merch/bag" className="bagLink">
+          <svg width="17" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6.5h14l1 11H2l1-11ZM7 7V5a3 3 0 0 1 6 0v2" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" /></svg>
           Bag ({cart.reduce((n, l) => n + l.quantity, 0)})
         </Link>
       </nav>
       {catalog.testMode && !landing && (
         <p role="status">Test store · Simulated purchases only</p>
       )}
-      {message && (
-        <div className="paymentNote" role="status">
-          {message}
-          <button aria-label="Dismiss notice" onClick={() => setMessage("")}>
-            ×
-          </button>
+      <main id="merch-main" tabIndex={-1}>
+      {notice && (
+        <div className="paymentNote" data-tone={notice.tone} role={notice.tone === "error" ? "alert" : "status"}>
+          <span>{notice.text}</span>
+          <button type="button" aria-label="Dismiss notice" onClick={() => setMessage("")}>×</button>
         </div>
       )}
       {policy ? (
-        <article>
-          <Link to="/merch">← Store</Link>
-          <h1>{policyContent?.[0] || "Page unavailable"}</h1>
-          {policy === "contact" && <p>Email <a href="mailto:badatgamesstudio@gmail.com">badatgamesstudio@gmail.com</a> for help with an order.</p>}
-          {policyContent?.[1]?.map(([title, copy]) => (
-            <div className="policyText" key={title}>
-              <h2>{title}</h2>
-              <p>{copy}</p>
-            </div>
-          ))}
-        </article>
+        <PolicyPage policy={policy} content={policyContent} />
       ) : !slug ? (
         <Collection products={products} testMode={catalog.testMode} />
       ) : product ? (
@@ -789,7 +811,7 @@ export default function ShopPage() {
             product.status === "active" &&
             product.variants.some((v) => v.available > 0)
           }
-          shipping={catalog.enabled ? catalog.shipping : null}
+          shipping={catalog.shipping}
           add={(v) => {
             if (
               (cart.find((l) => l.variant === v.id)?.quantity || 0) >=
@@ -802,79 +824,41 @@ export default function ShopPage() {
         />
       ) : checkout || slug === "bag" ? (
         <section className="orderPage">
-          <h1>
-            {paid && !cart.length
-              ? "Order confirmation"
-              : checkout
-                ? "Checkout"
-                : "Your bag"}
-          </h1>
-          {pending && (!cart.length || (pending.snapshot && !paid)) && (
-            <div
-              className={paid ? "receipt receiptConfirmed" : "receipt"}
-              role="status"
-            >
-              {result ? (
-                <p>
-                  Order {result.number} ·{" "}
-                  {
-                    {
-                      paid: "Payment verified · Order confirmed",
-                      paid_review: "Payment received · Stock under review",
-                      refunded: "Refunded",
-                      expired: "Reservation expired",
-                      reserved: "Awaiting payment",
-                    }[result.status]
-                  }{" "}
-                </p>
-              ) : (
-                "Checking payment…"
-              )}
-              {!paid && (
-                <button onClick={() => checkOrder()}>
-                  Check payment status
-                </button>
-              )}
-              {result?.status === "reserved" && (
-                <button className="cta" disabled={busy} onClick={resume}>
-                  Resume secure checkout
-                </button>
-              )}
-              {paid && result?.total != null && (
-                <p>Total paid · {money(result.total)}</p>
-              )}
-              {result?.tracking && (
-                <p>
-                  {result.courier} · Tracking {result.tracking}
-                  {result.trackingUrl && (
-                    <> · <a href={result.trackingUrl} target="_blank" rel="noreferrer">Track your parcel</a></>
-                  )}
-                </p>
-              )}
-              <Link to="/merch/policies/contact">Contact support →</Link>
-              {paid && (
-                <Link className="receiptStore" to="/merch">
-                  Back to the store ↗
-                </Link>
-              )}
+          {paid && !cart.length ? (
+            <OrderReceipt result={result} />
+          ) : (
+          <>
+            <div className="orderHeading">
+              <Link to={checkout ? "/merch/bag" : "/merch"}>← {checkout ? "Back to bag" : "Continue shopping"}</Link>
+              <h1>{checkout ? "Checkout" : "Your bag"}</h1>
             </div>
-          )}
+            {pending && (!cart.length || (pending.snapshot && !paid)) && (
+              <OrderReceipt result={result} busy={busy} checkOrder={checkOrder} resume={resume} />
+            )}
+            {cart.length > 0 && catalogLoading ? (
+              <p role="status">Loading your bag…</p>
+            ) : !cart.length && pending && !result ? null : !cart.length ? (
+              <div className="emptyBag"><h2>Your bag is empty</h2><Link className="cta" to="/merch#collection">Explore Drop 001 ↗</Link></div>
+            ) : (
           <div className="split checkout">
             {checkout ? (
               <form
                 id="merch-delivery"
+                ref={deliveryForm}
                 className="deliveryForm"
                 onSubmit={pay}
-                hidden={paid && !cart.length}
               >
                 <h2>Delivery details</h2>
-                <p>India only · Prepaid</p>
+                <p>India only · Prepaid delivery</p>
                 {reviewCustomer && (
-                  <section aria-label="Review delivery details">
-                    <h3>Review your contact and address</h3>
+                  <section className="deliveryReview" aria-label="Review delivery details">
+                    <h3 ref={reviewHeading} tabIndex={-1}>Review your contact and address</h3>
                     <p>{reviewCustomer.name}<br />{reviewCustomer.email}<br />{reviewCustomer.phone}</p>
                     <p>{[reviewCustomer.address1, reviewCustomer.address2, reviewCustomer.city, reviewCustomer.state, reviewCustomer.pin, reviewCustomer.country].filter(Boolean).join(", ")}</p>
-                    <button type="button" disabled={busy} onClick={() => setReviewCustomer(null)}>Edit details</button>
+                    <button type="button" disabled={busy} onClick={() => {
+                      setReviewCustomer(null);
+                      requestAnimationFrame(() => deliveryForm.current?.elements.name?.focus());
+                    }}>Edit details</button>
                   </section>
                 )}
                 <div hidden={!!reviewCustomer}>
@@ -922,20 +906,19 @@ export default function ShopPage() {
                     ))}
                   </div>
                   <label className="store-consent">
-                    <input type="checkbox" required /> I have read the terms,
-                    shipping and return policies below.
+                    <input type="checkbox" required />
+                    <span>I have read the <Link to="/merch/policies/terms" target="_blank" rel="noreferrer">terms</Link>, <Link to="/merch/policies/shipping" target="_blank" rel="noreferrer">shipping</Link> and <Link to="/merch/policies/refunds" target="_blank" rel="noreferrer">return policies</Link>.</span>
                   </label>
                 </div>
               </form>
             ) : (
               <div className="bagItems">
-                {!cart.length && !paid && <p>Your bag is empty.</p>}
                 {lines.map((l) => (
                   <div key={l.variant} className="line">
                     <Photo photo={pictures[l.product][0]} sizes="100px" />
                     <div>
                       <b>{l.name}</b>
-                      <p>White / {l.size}</p>
+                      <p>{l.colour} · {l.size}</p>
                       <button
                         aria-label="Decrease quantity"
                         disabled={l.quantity <= 1}
@@ -977,62 +960,21 @@ export default function ShopPage() {
                     Remove discontinued items
                   </button>
                 )}
-                <Link to="/merch">← Continue shopping</Link>
               </div>
             )}
-            <div className="summary" hidden={paid && !cart.length}>
+            <aside className="summary" aria-label="Order summary">
               <h2>Order summary</h2>
               {checkout && (
                 <div className="bagItems">
-                  {!cart.length && <p>{paid ? "" : "Your bag is empty."}</p>}
                   {lines.map((l) => (
                     <div key={l.variant} className="line">
-                      <Photo photo={pictures[l.product][0]} sizes="100px" />
-                      <div>
-                        <b>{l.name}</b>
-                        <p>White / {l.size}</p>
-                        <button
-                          aria-label="Decrease quantity"
-                          disabled={l.quantity <= 1}
-                          onClick={() => change(l.variant, -1)}
-                        >
-                          −
-                        </button>{" "}
-                        {l.quantity}{" "}
-                        <button
-                          aria-label="Increase quantity"
-                          disabled={
-                            !l.available ||
-                            l.quantity >= Math.min(10, l.available)
-                          }
-                          onClick={() => change(l.variant, 1)}
-                        >
-                          +
-                        </button>
-                        <button onClick={() => change(l.variant, -l.quantity)}>
-                          Remove
-                        </button>
-                        {(!l.active || !(l.available >= l.quantity)) && (
-                          <p>Unavailable in this quantity</p>
-                        )}
-                      </div>
+                      <Photo photo={pictures[l.product][0]} sizes="80px" />
+                      <div><b>{l.name}</b><p>{l.colour} · {l.size} · Qty {l.quantity}</p></div>
                       <strong>{money(l.price * l.quantity)}</strong>
                     </div>
                   ))}
-                  {cart.length !== lines.length && (
-                    <button
-                      onClick={() =>
-                        setCart(
-                          cart.filter((l) =>
-                            variants.some((v) => v.id === l.variant),
-                          ),
-                        )
-                      }
-                    >
-                      Remove discontinued items
-                    </button>
-                  )}
-                  <Link to="/merch">← Continue shopping</Link>
+                  {(!lines.every(l => l.active && l.quantity <= l.available) || lines.length !== cart.length) &&
+                    <p className="bagWarning">Some items are unavailable. <Link to="/merch/bag">Edit your bag</Link>.</p>}
                 </div>
               )}
               {catalog.promos && catalog.enabled && lines.length > 0 && (
@@ -1084,7 +1026,7 @@ export default function ShopPage() {
                           Remove
                         </button>
                       )}
-                    </>
+          </>
                   )}
                 </div>
               )}
@@ -1101,7 +1043,7 @@ export default function ShopPage() {
                     : 0,
                 ],
               ].map(([key, n]) => (
-                <div className="row" key={key}>
+                <div className="row" data-total={key === "Total" || undefined} key={key}>
                   {key}
                   <b>{money(n)}</b>
                 </div>
@@ -1134,17 +1076,22 @@ export default function ShopPage() {
                   {busy ? "Preparing…" : reviewCustomer ? "Pay securely with Razorpay" : "Review delivery details"}
                 </button>
               )}
-            </div>
+              {!catalog.enabled ? <p className="checkoutHint" data-tone="warning">Checkout is currently closed.</p> : checkout && <p className="checkoutHint">Secure payment through Razorpay</p>}
+            </aside>
           </div>
+          )}
+          </>
+          )}
         </section>
       ) : (
-        <article>
-          Product unavailable. <Link to="/merch">Shop Drop 001</Link>
+        <article className="emptyBag">
+          <h1>Product unavailable</h1><Link className="cta" to="/merch">Shop Drop 001 ↗</Link>
         </article>
       )}
+      </main>
       <footer className="merchFooter">
         <Link to="/">
-          <img src="/hero_logo.svg" alt="Bad At Games" />
+          <img src={logo} alt="Bad At Games home" />
         </Link>
         <div className="merchFooterLinks">
           {Object.entries(policies).map(([id, [title]]) => (

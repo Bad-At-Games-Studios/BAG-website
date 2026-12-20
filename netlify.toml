@@ -7,6 +7,22 @@
   NODE_VERSION = "24"
   VITE_DEPLOY_TARGET = "netlify"
 
+# Static Open Graph entry for clients that do not run JavaScript.
+[[redirects]]
+  from = "/merch"
+  to = "/merch-share.html"
+  status = 200
+
+[[headers]]
+  for = "/merch/checkout"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
+[[headers]]
+  for = "/merch/bag"
+  [headers.values]
+    X-Robots-Tag = "noindex, follow"
+
 # Netlify matches the merch Function's /api paths before this SPA rewrite.
 [[redirects]]
   from = "/*"

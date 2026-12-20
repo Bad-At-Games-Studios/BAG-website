@@ -15,9 +15,7 @@ const Layout = () => {
     return (
       <>
         <ScrollRestoration />
-        <main>
-          <Outlet />
-        </main>
+        {pathname === "/admin/merch" ? <main><Outlet /></main> : <Outlet />}
       </>
     );
   return (
