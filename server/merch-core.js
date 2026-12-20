@@ -1,3 +1,4 @@
+import { validateCustomer } from "../src/merch/customer.js";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 export const hash = (value) => createHash("sha256").update(value).digest("hex");
 export function validSignature(payload, signature, secret) {
@@ -48,35 +49,7 @@ export function validateOrder(body) {
     !/^[a-f0-9-]{72}$/i.test(body.token || "")
   )
     throw new Error("Invalid order reference");
-  const customer = {};
-  for (const key of [
-    "name",
-    "email",
-    "phone",
-    "address1",
-    "address2",
-    "city",
-    "state",
-    "pin",
-  ]) {
-    const value = body.customer?.[key] ?? (key === "address2" ? "" : undefined);
-    if (
-      typeof value !== "string" ||
-      value.length > 200 ||
-      (key !== "address2" && !value.trim()) ||
-      [...value].some((char) => char.charCodeAt(0) < 32)
-    )
-      throw new Error("Complete all shipping details");
-    customer[key] = value.trim();
-  }
-  customer.country = "India";
-  if (
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email) ||
-    !/^(\+91)?[6-9][0-9]{9}$/.test(customer.phone) ||
-    !/^[1-9][0-9]{5}$/.test(customer.pin)
-  )
-    throw new Error("Check email, Indian phone number and PIN code");
-  return { customer, items: validateItems(body.items) };
+  return { customer: validateCustomer(body.customer), items: validateItems(body.items) };
 }
 export function validateItems(input) {
   if (!Array.isArray(input) || !input.length || input.length > 10)

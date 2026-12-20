@@ -428,6 +428,28 @@ function OrderPanel({ order, token, save, onError, trackingLinks }) {
           )}
         </>
       )}
+      {detail && order.status === "paid" && ["Pending", "Packed"].includes(order.fulfilment) && (
+        <details>
+          <summary>Correct shipping details</summary>
+          <form className="adminFields" onSubmit={(event) => save("shipping", order.id, order.revision, Object.fromEntries(fields(event)), "Save the corrected shipping details?")}>
+            {[
+              ["name", "Recipient name"],
+              ["phone", "Delivery phone"],
+              ["address1", "Street address"],
+              ["address2", "Area / landmark (optional)"],
+              ["city", "City"],
+              ["state", "State / union territory"],
+              ["pin", "PIN code"],
+            ].map(([name, label]) => (
+              <label key={name}>
+                {label}
+                <input name={name} defaultValue={detail.customer[name] ?? ""} required={name !== "address2"} maxLength={name === "pin" ? 6 : 200} pattern={name === "pin" ? "[1-9][0-9]{5}" : undefined} inputMode={name === "pin" ? "numeric" : undefined} type={name === "phone" ? "tel" : "text"} />
+              </label>
+            ))}
+            <button>Save shipping details</button>
+          </form>
+        </details>
+      )}
       {order.status === "paid" && steps && (
         <form
           className="adminFields"
@@ -551,6 +573,7 @@ export default function MerchAdmin() {
           settings: "Store settings saved.",
           promo: "Promo code saved.",
           fulfilment: "Fulfilment saved.",
+          shipping: "Shipping details saved.",
         }[kind],
       );
       try {

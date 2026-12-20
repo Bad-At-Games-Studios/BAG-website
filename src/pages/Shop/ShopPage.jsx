@@ -1,6 +1,7 @@
 import { useRef, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { previewShipping, previewProducts, money, sortTeeVariants } from "../../merch/catalog";
+import { validateCustomer } from "../../merch/customer";
 import { policies } from "../../merch/policies";
 import "./merch.css";
 import logo from "../../assets/images/logo-head.png";
@@ -443,6 +444,7 @@ export default function ShopPage() {
   });
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [reviewCustomer, setReviewCustomer] = useState(null);
   const [pending, setPending] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("bag-order"));
@@ -626,9 +628,18 @@ export default function ShopPage() {
       (pending && !paid && result?.status !== "expired")
     )
       return;
+    if (!reviewCustomer) {
+      try {
+        setReviewCustomer(validateCustomer(Object.fromEntries(new FormData(event.currentTarget))));
+        setMessage("");
+      } catch (error) {
+        setMessage(error.message);
+      }
+      return;
+    }
     setBusy(true);
     setMessage("Preparing secure checkout…");
-    const customer = Object.fromEntries(new FormData(event.currentTarget));
+    const customer = reviewCustomer;
     let attempted;
     try {
       await loadCheckout();
@@ -858,59 +869,63 @@ export default function ShopPage() {
               >
                 <h2>Delivery details</h2>
                 <p>India only · Prepaid</p>
-                <div className="deliveryFields">
-                  {[
-                    ["name", "Full name", "text"],
-                    ["email", "Email", "email"],
-                    ["phone", "Phone (+91 or 10 digits)", "tel"],
-                    ["address1", "House / flat, building and street", "text"],
-                    ["address2", "Area / landmark (optional)", "text"],
-                    ["city", "City", "text"],
-                    ["state", "State / union territory", "text"],
-                    ["pin", "PIN code", "text"],
-                  ].map(([name, label, type]) => (
-                    <label
-                      key={name}
-                      className={
-                        ["name", "address1", "address2"].includes(name)
-                          ? "wide"
-                          : undefined
-                      }
-                    >
-                      {label}
-                      <input
-                        name={name}
-                        inputMode={name === "pin" ? "numeric" : undefined}
-                        type={type}
-                        required={name !== "address2"}
-                        maxLength={name === "pin" ? 6 : 200}
-                        pattern={
-                          name === "pin"
-                            ? "[1-9][0-9]{5}"
-                            : name === "phone"
-                              ? "(\\+91)?[6-9][0-9]{9}"
-                              : undefined
+                {reviewCustomer && (
+                  <section aria-label="Review delivery details">
+                    <h3>Review your contact and address</h3>
+                    <p>{reviewCustomer.name}<br />{reviewCustomer.email}<br />{reviewCustomer.phone}</p>
+                    <p>{[reviewCustomer.address1, reviewCustomer.address2, reviewCustomer.city, reviewCustomer.state, reviewCustomer.pin, reviewCustomer.country].filter(Boolean).join(", ")}</p>
+                    <button type="button" disabled={busy} onClick={() => setReviewCustomer(null)}>Edit details</button>
+                  </section>
+                )}
+                <div hidden={!!reviewCustomer}>
+                  <div className="deliveryFields">
+                    {[
+                      ["name", "Full name", "text"],
+                      ["email", "Email", "email"],
+                      ["phone", "Phone (+91 or 10 digits)", "tel"],
+                      ["address1", "House / flat, building and street", "text"],
+                      ["address2", "Area / landmark (optional)", "text"],
+                      ["city", "City", "text"],
+                      ["state", "State / union territory", "text"],
+                      ["pin", "PIN code", "text"],
+                    ].map(([name, label, type]) => (
+                      <label
+                        key={name}
+                        className={
+                          ["name", "address1", "address2"].includes(name)
+                            ? "wide"
+                            : undefined
                         }
-                        autoComplete={
-                          {
-                            name: "name",
-                            email: "email",
-                            phone: "tel",
-                            address1: "address-line1",
-                            address2: "address-line2",
-                            city: "address-level2",
-                            state: "address-level1",
-                            pin: "postal-code",
-                          }[name]
-                        }
-                      />
-                    </label>
-                  ))}
+                      >
+                        {label}
+                        <input
+                          name={name}
+                          inputMode={name === "pin" ? "numeric" : undefined}
+                          type={type}
+                          required={name !== "address2"}
+                          maxLength={name === "pin" ? 6 : 200}
+                          pattern={name === "pin" ? "[1-9][0-9]{5}" : undefined}
+                          autoComplete={
+                            {
+                              name: "name",
+                              email: "email",
+                              phone: "tel",
+                              address1: "address-line1",
+                              address2: "address-line2",
+                              city: "address-level2",
+                              state: "address-level1",
+                              pin: "postal-code",
+                            }[name]
+                          }
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  <label className="store-consent">
+                    <input type="checkbox" required /> I have read the terms,
+                    shipping and return policies below.
+                  </label>
                 </div>
-                <label className="store-consent">
-                  <input type="checkbox" required /> I have read the terms,
-                  shipping and return policies below.
-                </label>
               </form>
             ) : (
               <div className="bagItems">
@@ -1116,7 +1131,7 @@ export default function ShopPage() {
                       ))
                   }
                 >
-                  {busy ? "Preparing…" : "Pay securely with Razorpay"}
+                  {busy ? "Preparing…" : reviewCustomer ? "Pay securely with Razorpay" : "Review delivery details"}
                 </button>
               )}
             </div>

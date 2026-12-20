@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { validateShipping } from "../src/merch/customer.js";
 import { grantPilot } from "./merch-pilot.js";
 
 const codePattern = /^[A-Z0-9-]{3,24}$/;
@@ -66,6 +67,8 @@ function validChange({ kind, target, revision, data }) {
             ? integer(data.value, 100, 100000000)
             : data.kind === "shipping" && data.value === 0)
       );
+    case "shipping":
+      return uuidPattern.test(target) && revision !== null;
     case "fulfilment":
       return (
         uuidPattern.test(target) &&
@@ -164,6 +167,27 @@ export async function handleMerchAdmin(
     }
     if (!input || !validChange(input))
       return res.status(400).json({ error: "Check the values and try again." });
+    if (input.kind === "shipping") {
+      let shipping;
+      try {
+        shipping = validateShipping(input.data);
+      } catch (error) {
+        return res.status(400).json({ error: error.message });
+      }
+      const pins = env.MERCH_SERVICEABLE_PINS?.trim();
+      if (pins && !pins.split(",").some((pin) => pin.trim() === shipping.pin))
+        return res.status(400).json({ error: "Delivery is unavailable for this PIN code." });
+      const result = await db.rpc("merch_correct_shipping", {
+        p_actor: user.id,
+        p_order: input.target,
+        p_revision: input.revision,
+        p_shipping: shipping,
+      });
+      if (result.error?.message === "shipping_conflict")
+        return res.status(409).json({ error: "This order changed or can no longer be edited. Refresh and check its status." });
+      if (result.error) throw Error("admin_update_failed");
+      return res.status(200).json({ ok: true });
+    }
     const result = await db.rpc("merch_admin_write", {
       p_actor: user.id,
       p_kind: input.kind,
