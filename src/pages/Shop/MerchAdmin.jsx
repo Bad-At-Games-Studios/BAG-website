@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { money } from "../../merch/catalog";
+import { money, teeSizes } from "../../merch/catalog";
 import "./merch-admin.css";
 
 async function adminRequest(token, payload, query = "") {
@@ -35,7 +35,6 @@ const localInput = (value) =>
         .slice(0, 16)
     : "";
 const dateInput = (value) => (value ? new Date(value).toISOString() : null);
-const teeSizes = ["S", "M", "L", "XL", "2XL"];
 const lowStock = (variant) => variant.stock > 0 && variant.stock <= 2;
 const inventory = (variants) =>
   variants.reduce((total, variant) => total + (variant.stock ?? 0), 0);

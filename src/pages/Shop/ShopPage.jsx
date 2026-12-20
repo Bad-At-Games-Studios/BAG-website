@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { previewShipping, previewProducts, money } from "../../merch/catalog";
+import { previewShipping, previewProducts, money, sortTeeVariants } from "../../merch/catalog";
 import { policies } from "../../merch/policies";
 import "./merch.css";
 import logo from "../../assets/images/logo-head.png";
@@ -547,6 +547,7 @@ export default function ShopPage() {
     .filter((p) => p.status !== "hidden" && Object.hasOwn(pictures, p.id))
     .map((p) => ({
       ...p,
+      variants: p.id === "tee" ? sortTeeVariants(p.variants) : p.variants,
       name:
         p.id === "tee" && p.name === previewProducts[0].name
           ? "BAG Studio Tee — Drop 001"

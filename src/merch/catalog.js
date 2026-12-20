@@ -1,5 +1,15 @@
 // Display fallback only. Database variants are authoritative; amounts are paise.
 import { dropPhotos } from "./drop001.js";
+export const teeSizes = ["S", "M", "L", "XL", "2XL"];
+const teeSizeRank = new Map(teeSizes.map((size, index) => [size, index]));
+
+export function sortTeeVariants(variants) {
+  return [...variants].sort((a, b) =>
+    (teeSizeRank.get(a.size) ?? teeSizes.length) -
+    (teeSizeRank.get(b.size) ?? teeSizes.length),
+  );
+}
+
 export const previewShipping = 14900;
 export const previewProducts = [
   {
@@ -22,7 +32,7 @@ export const previewProducts = [
       dropPhotos.fabric,
     ],
     status: "coming_soon",
-    variants: ["S", "M", "L", "XL", "2XL"].map((size) => ({
+    variants: teeSizes.map((size) => ({
       id: `tee-${size}`,
       size,
       colour: "White",
